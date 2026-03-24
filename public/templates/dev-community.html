@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSpace - 开发者社区</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-main: #0d1117;
+            --bg-card: #161b22;
+            --bg-hover: #21262d;
+            --border: #30363d;
+            --text-primary: #c9d1d9;
+            --text-secondary: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #3fb950;
+            --accent-purple: #a371f7;
+            --accent-orange: #f78166;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg-main); color: var(--text-primary); line-height: 1.5; }
+        
+        .navbar { background: var(--bg-card); border-bottom: 1px solid var(--border); padding: 0 32px; position: sticky; top: 0; z-index: 100; }
+        .navbar-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; height: 64px; gap: 32px; }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-primary); }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .logo-text { font-size: 1.25rem; font-weight: 600; }
+        .search-box { flex: 1; max-width: 400px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; }
+        .search-box input { background: none; border: none; color: var(--text-primary); outline: none; width: 100%; font-size: 0.9rem; }
+        .search-box input::placeholder { color: var(--text-secondary); }
+        .nav-links { display: flex; gap: 24px; list-style: none; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; }
+        .nav-links a:hover { color: var(--text-primary); }
+        .btn { padding: 5px 14px; border-radius: 6px; font-size: 0.875rem; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); }
+        .btn-primary { background: var(--accent-green); border-color: var(--accent-green); color: #0d1117; }
+        
+        .main { max-width: 1280px; margin: 0 auto; padding: 32px; display: grid; grid-template-columns: 280px 1fr 300px; gap: 32px; }
+        
+        .sidebar { position: sticky; top: 96px; height: fit-content; }
+        .sidebar-section { margin-bottom: 24px; }
+        .sidebar-title { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; padding-left: 8px; }
+        .sidebar-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 6px; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; }
+        .sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+        .sidebar-item.active { background: var(--bg-hover); color: var(--text-primary); }
+        .sidebar-item i { width: 16px; text-align: center; }
+        
+        .feed { }
+        .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .feed-title { font-size: 1.25rem; font-weight: 600; }
+        .tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+        .tab { padding: 12px 0; color: var(--text-secondary); cursor: pointer; font-size: 0.875rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+        .tab:hover { color: var(--text-primary); }
+        .tab.active { color: var(--text-primary); border-bottom-color: var(--accent-orange); }
+        
+        .post-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+        .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .post-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+        .post-meta { flex: 1; }
+        .post-author { font-weight: 500; font-size: 0.875rem; }
+        .post-time { font-size: 0.75rem; color: var(--text-secondary); }
+        .post-tag { padding: 2px 8px; background: rgba(88, 166, 255, 0.1); color: var(--accent-blue); border-radius: 12px; font-size: 0.75rem; }
+        .post-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+        .post-title:hover { color: var(--accent-blue); }
+        .post-content { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .post-footer { display: flex; gap: 24px; }
+        .post-action { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.875rem; cursor: pointer; }
+        .post-action:hover { color: var(--text-primary); }
+        .post-action.liked { color: var(--accent-pink); }
+        
+        .right-sidebar { position: sticky; top: 96px; height: fit-content; }
+        .widget { background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 16px; }
+        .widget-header { padding: 12px 16px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.875rem; }
+        .widget-body { padding: 16px; }
+        .trending-item { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; }
+        .trending-rank { width: 24px; height: 24px; background: var(--bg-hover); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: var(--text-secondary); }
+        .trending-info { flex: 1; }
+        .trending-title { font-size: 0.875rem; cursor: pointer; }
+        .trending-title:hover { color: var(--accent-blue); }
+        .trending-meta { font-size: 0.75rem; color: var(--text-secondary); }
+        
+        .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag-item { padding: 4px 12px; background: var(--bg-hover); border-radius: 16px; font-size: 0.8rem; color: var(--text-secondary); cursor: pointer; }
+        .tag-item:hover { background: var(--border); color: var(--text-primary); }
+        
+        .code-block { background: var(--bg-main); border-radius: 6px; padding: 12px; font-family: 'Fira Code', monospace; font-size: 0.85rem; overflow-x: auto; margin: 12px 0; }
+        .code-line { display: flex; }
+        .line-number { width: 32px; color: var(--text-secondary); text-align: right; padding-right: 12px; user-select: none; }
+        .line-content { flex: 1; }
+        .keyword { color: var(--accent-purple); }
+        .string { color: var(--accent-green); }
+        .function { color: var(--accent-blue); }
+        .comment { color: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fas fa-code"></i></div>
+                <span class="logo-text">CodeSpace</span>
+            </a>
+            <div class="search-box">
+                <i class="fas fa-search" style="color: var(--text-secondary);"></i>
+                <input type="text" placeholder="搜索文章、用户、标签...">
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">首页</a></li>
+                <li><a href="#">探索</a></li>
+                <li><a href="#">话题</a></li>
+                <li><a href="#">开源</a></li>
+            </ul>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn">登录</button>
+                <button class="btn btn-primary">注册</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main">
+        <aside class="sidebar" id="sidebar">
+        </aside>
+
+        <section class="feed">
+            <div class="feed-header">
+                <h1 class="feed-title">推荐文章</h1>
+                <button class="btn btn-primary" onclick="window.location.href='/login'"><i class="fas fa-pen"></i> 写文章</button>
+            </div>
+            
+            <div class="tabs" id="mainTabs">
+                <div class="tab active" data-tab="recommend">推荐</div>
+                <div class="tab" data-tab="latest">最新</div>
+                <div class="tab" data-tab="hot">热榜</div>
+            </div>
+
+            <div id="articlesList">
+            </div>
+        </section>
+
+        <aside class="right-sidebar">
+            <div class="widget">
+                <div class="widget-header">🔥 热门话题</div>
+                <div class="widget-body">
+                    <div class="trending-item">
+                        <div class="trending-rank">1</div>
+                        <div class="trending-info">
+                            <div class="trending-title">ChatGPT 使用技巧</div>
+                            <div class="trending-meta">1.2k 讨论</div>
+                        </div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trending-rank">2</div>
+                        <div class="trending-info">
+                            <div class="trending-title">2026 前端趋势</div>
+                            <div class="trending-meta">856 讨论</div>
+                        </div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="trending-rank">3</div>
+                        <div class="trending-info">
+                            <div class="trending-title">Rust 入门指南</div>
+                            <div class="trending-meta">623 讨论</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="widget">
+                <div class="widget-header">🏷️ 标签云</div>
+                <div class="widget-body">
+                    <div class="tag-cloud">
+                        <span class="tag-item">JavaScript</span>
+                        <span class="tag-item">Python</span>
+                        <span class="tag-item">React</span>
+                        <span class="tag-item">Vue</span>
+                        <span class="tag-item">Node.js</span>
+                        <span class="tag-item">TypeScript</span>
+                        <span class="tag-item">Go</span>
+                        <span class="tag-item">Rust</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="widget">
+                <div class="widget-header">📊 活跃作者</div>
+                <div class="widget-body">
+                    <div class="trending-item">
+                        <div class="post-avatar" style="width: 28px; height: 28px; font-size: 0.7rem;">陈</div>
+                        <div class="trending-info">
+                            <div class="trending-title">陈大侠</div>
+                            <div class="trending-meta">128 篇文章</div>
+                        </div>
+                    </div>
+                    <div class="trending-item">
+                        <div class="post-avatar" style="width: 28px; height: 28px; font-size: 0.7rem;">林</div>
+                        <div class="trending-info">
+                            <div class="trending-title">林小妹</div>
+                            <div class="trending-meta">96 篇文章</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+    
+    <footer style="position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-card); border-top: 1px solid var(--border); padding: 15px 32px; text-align: center;">
+        <p style="color: var(--text-secondary); font-size: 0.85rem;">Copyright © 逍遥安全实验室团队. All Rights Reserved.</p>
+        <p style="color: var(--text-muted); font-size: 0.75rem; margin-top: 8px;">合作微信：XY5431008</p>
+    </footer>
+    
+    <script>
+        let currentTab = 'recommend';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSidebar();
+            loadArticles();
+            setupEventListeners();
+        });
+        
+        async function loadSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            
+            const defaultNav = `
+                <div class="sidebar-section">
+                    <div class="sidebar-title">导航</div>
+                    <div class="sidebar-item active" data-nav="home"><i class="fas fa-home"></i> 首页</div>
+                    <div class="sidebar-item" data-nav="hot"><i class="fas fa-fire"></i> 热门</div>
+                    <div class="sidebar-item" data-nav="latest"><i class="fas fa-clock"></i> 最新</div>
+                </div>
+            `;
+            
+            const defaultMy = `
+                <div class="sidebar-section">
+                    <div class="sidebar-title">我的</div>
+                    <div class="sidebar-item" data-nav="bookmark"><i class="fas fa-bookmark"></i> 收藏</div>
+                    <div class="sidebar-item" data-nav="history"><i class="fas fa-history"></i> 历史</div>
+                </div>
+            `;
+            
+            try {
+                const [navRes, catRes] = await Promise.all([
+                    fetch('/api/data/navigation/dev-community'),
+                    fetch('/api/data/categories/dev-community?limit=10')
+                ]);
+                
+                const navResult = await navRes.json();
+                const catResult = await catRes.json();
+                
+                let navHtml = defaultNav;
+                if (navResult.success && navResult.data.items && navResult.data.items.length > 0) {
+                    const activeNav = navResult.data.items.filter(item => item.status === 'active').sort((a, b) => (a.sort || 0) - (b.sort || 0));
+                    if (activeNav.length > 0) {
+                        navHtml = `
+                            <div class="sidebar-section">
+                                <div class="sidebar-title">导航</div>
+                                ${activeNav.map((item, index) => `
+                                    <div class="sidebar-item ${index === 0 ? 'active' : ''}" data-nav="${item.link || item.name}"><i class="fas ${item.icon || 'fa-link'}"></i> ${item.name}</div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+                }
+                
+                let topicsHtml = '';
+                if (catResult.success && catResult.data.items && catResult.data.items.length > 0) {
+                    topicsHtml = `
+                        <div class="sidebar-section">
+                            <div class="sidebar-title">话题</div>
+                            ${catResult.data.items.map(item => `
+                                <div class="sidebar-item" data-category="${item.name}">
+                                    <i class="fas fa-hashtag"></i> ${item.name}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                sidebar.innerHTML = navHtml + topicsHtml + defaultMy;
+                
+                sidebar.querySelectorAll('.sidebar-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        sidebar.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                        this.classList.add('active');
+                        loadArticles();
+                    });
+                });
+            } catch (error) {
+                console.error('加载侧边栏失败:', error);
+                sidebar.innerHTML = defaultNav + defaultMy;
+            }
+        }
+        
+        function setupEventListeners() {
+            document.querySelectorAll('#mainTabs .tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('#mainTabs .tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTab = this.textContent.trim();
+                    loadArticles();
+                });
+            });
+        }
+        
+        async function loadArticles() {
+            try {
+                let url = '/api/articles?limit=10';
+                if (currentTab === '最新') {
+                    url = '/api/articles?limit=10&sort=latest';
+                } else if (currentTab === '热榜') {
+                    url = '/api/articles?limit=10&sort=hot';
+                }
+                
+                const [articlesRes, projectsRes] = await Promise.all([
+                    fetch(url),
+                    fetch('/api/data/projects/dev-community?limit=5')
+                ]);
+                
+                const articlesData = await articlesRes.json();
+                const projectsData = await projectsRes.json();
+                
+                const container = document.getElementById('articlesList');
+                let articlesHtml = '';
+                
+                // 修复：API返回的是 data 数组，不是 data.data
+                const articles = articlesData.data || [];
+                if (articlesData.success && articles.length > 0) {
+                    articles.forEach(article => {
+                        const avatar = article.author ? article.author.charAt(0) : '匿';
+                        const time = new Date(article.createdAt).toLocaleDateString();
+                        articlesHtml += `
+                            <article class="post-card" onclick="viewArticle('${article.slug}')" style="cursor: pointer;">
+                                <div class="post-header">
+                                    <div class="post-avatar">${avatar}</div>
+                                    <div class="post-meta">
+                                        <div class="post-author">${article.author || '匿名'}</div>
+                                        <div class="post-time">${time}</div>
+                                    </div>
+                                    <span class="post-tag">${article.category || '技术'}</span>
+                                </div>
+                                <h2 class="post-title">${article.title}</h2>
+                                <p class="post-content">${article.excerpt || (article.content ? article.content.substring(0, 150) : '')}...</p>
+                                <div class="post-footer">
+                                    <div class="post-action" onclick="event.stopPropagation(); likeArticle('${article._id}')"><i class="fas fa-heart"></i> ${article.views || 0}</div>
+                                    <div class="post-action"><i class="fas fa-comment"></i> 0</div>
+                                    <div class="post-action"><i class="fas fa-share"></i> 分享</div>
+                                </div>
+                            </article>
+                        `;
+                    });
+                } else {
+                    articlesHtml = '<div style="text-align: center; color: var(--text-secondary); padding: 60px;">暂无文章，快去发布第一篇吧！</div>';
+                }
+                
+                // 修复：projects 数据格式
+                const projects = projectsData.data?.items || [];
+                if (projectsData.success && projects.length > 0) {
+                    projects.forEach(item => {
+                        const data = item.data || item;
+                        const time = new Date(item.createdAt).toLocaleDateString();
+                        articlesHtml += `
+                            <article class="post-card" style="cursor: pointer;">
+                                <div class="post-header">
+                                    <div class="post-avatar">项</div>
+                                    <div class="post-meta">
+                                        <div class="post-author">${data.name || '未命名项目'}</div>
+                                        <div class="post-time">${time}</div>
+                                    </div>
+                                    <span class="post-tag" style="background: rgba(63, 185, 80, 0.1); color: var(--accent-green);">项目</span>
+                                </div>
+                                <h2 class="post-title">${data.name || '未命名项目'}</h2>
+                                <p class="post-content">${data.description || '暂无描述'}</p>
+                                <div class="post-footer">
+                                    <div class="post-action"><i class="fas fa-eye"></i> 0</div>
+                                    <div class="post-action"><i class="fas fa-comment"></i> 0</div>
+                                    <div class="post-action"><i class="fas fa-share"></i> 分享</div>
+                                </div>
+                            </article>
+                        `;
+                    });
+                }
+                
+                if (!articlesHtml) {
+                    articlesHtml = '<div style="text-align: center; color: var(--text-secondary); padding: 60px;">暂无文章</div>';
+                }
+                
+                container.innerHTML = articlesHtml;
+            } catch (error) {
+                console.error('加载文章失败:', error);
+                document.getElementById('articlesList').innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 60px;">加载失败</div>';
+            }
+        }
+        
+        function viewArticle(slug) {
+            window.location.href = '/article/' + slug;
+        }
+        
+        async function likeArticle(id) {
+            try {
+                await fetch('/api/articles/' + id + '/view', { method: 'POST' });
+            } catch (e) {
+                console.log('点赞失败');
+            }
+        }
+        
+        loadArticles();
+    </script>
+</body>
+</html>

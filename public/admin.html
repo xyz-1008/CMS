@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>控制中心 - 逍遥安全实验室</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.8);
+            --bg-hover: rgba(59, 130, 246, 0.1);
+            --accent: #3b82f6;
+            --accent-light: #60a5fa;
+            --accent-glow: rgba(59, 130, 246, 0.3);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #8b5cf6;
+            --cyan: #06b6d4;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --border: rgba(255, 255, 255, 0.1);
+            --sidebar-width: 260px;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+        
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-5%, 5%); }
+            50% { transform: translate(5%, -5%); }
+            75% { transform: translate(-3%, -3%); }
+        }
+        
+        .app-container { display: flex; min-height: 100vh; }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .logo-text { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+        
+        .scene-selector {
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .scene-btn {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .scene-btn:hover { border-color: var(--accent); }
+        
+        .sidebar-nav { flex: 1; padding: 16px; overflow-y: auto; }
+        
+        .nav-section { margin-bottom: 20px; }
+        
+        .nav-section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0 10px;
+            margin-bottom: 6px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+            font-size: 0.9rem;
+        }
+        
+        .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            color: white;
+        }
+        
+        .nav-item i { width: 18px; text-align: center; }
+        
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--bg-hover);
+            border-radius: 10px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--cyan), var(--accent));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .user-details { flex: 1; }
+        .user-name { font-weight: 600; font-size: 0.85rem; }
+        .user-role { font-size: 0.7rem; color: var(--text-muted); }
+        
+        .main-content { flex: 1; margin-left: var(--sidebar-width); padding: 24px; }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-actions { display: flex; gap: 10px; }
+        
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            color: white;
+        }
+        
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 15px var(--accent-glow); }
+        
+        .btn-secondary { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--bg-hover); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 6px 10px; font-size: 0.75rem; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+        }
+        
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+        
+        .stat-icon.blue { background: rgba(59, 130, 246, 0.2); color: var(--accent-light); }
+        .stat-icon.green { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .stat-icon.purple { background: rgba(139, 92, 246, 0.2); color: var(--purple); }
+        .stat-icon.cyan { background: rgba(6, 182, 212, 0.2); color: var(--cyan); }
+        .stat-icon.orange { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        
+        .stat-value { font-size: 1.75rem; font-weight: 700; margin-bottom: 2px; }
+        .stat-label { color: var(--text-secondary); font-size: 0.85rem; }
+        
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-title { font-size: 1rem; font-weight: 600; }
+        .card-body { padding: 20px; }
+        
+        .table-container { overflow-x: auto; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        
+        td { color: var(--text-primary); font-size: 0.9rem; }
+        tr:hover td { background: var(--bg-hover); }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-badge.active { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .status-badge.pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .status-badge.inactive { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.active { display: flex; }
+        
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title { font-size: 1.1rem; font-weight: 600; }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        
+        .modal-close:hover { background: var(--danger); color: white; }
+        
+        .modal-body { padding: 20px; max-height: 60vh; overflow-y: auto; }
+        .modal-footer { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; margin-bottom: 6px; font-weight: 500; color: var(--text-secondary); font-size: 0.85rem; }
+        
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+        
+        .form-input:focus { outline: none; border-color: var(--accent); }
+        .form-input::placeholder { color: var(--text-muted); }
+        
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+        .empty-state i { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        
+        .quick-action {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-action:hover { border-color: var(--accent); transform: translateY(-2px); }
+        
+        .quick-action-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-hover);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+        
+        .quick-action-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 2px; }
+        .quick-action-desc { font-size: 0.8rem; color: var(--text-muted); }
+        
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .template-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .template-card:hover { border-color: var(--accent); }
+        .template-card.active { border-color: var(--accent); background: var(--bg-hover); }
+        
+        .template-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 1.3rem;
+            color: white;
+        }
+        
+        .template-name { font-weight: 600; margin-bottom: 4px; }
+        .template-desc { font-size: 0.8rem; color: var(--text-muted); }
+        
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo">
+                    <div class="logo-icon">逍</div>
+                    <span class="logo-text">逍遥安全实验室</span>
+                </a>
+            </div>
+            
+            <div class="scene-selector">
+                <button class="scene-btn" onclick="showPage('ui-templates')">
+                    <i class="fas fa-palette"></i>
+                    <span id="currentSceneName">个人博客</span>
+                    <i class="fas fa-chevron-right" style="margin-left: auto;"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav" id="sidebarNav"></nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">管理员</div>
+                        <div class="user-role" id="userRole">超级管理员</div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <div class="header">
+                <h1 class="page-title" id="pageTitle">控制中心</h1>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> 刷新
+                    </button>
+                    <button class="btn btn-primary" id="mainActionBtn" onclick="openModal('articleModal')">
+                        <i class="fas fa-plus"></i> 写文章
+                    </button>
+                </div>
+            </div>
+            <div id="contentArea"></div>
+        </main>
+    </div>
+    
+    <div class="modal-overlay" id="articleModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">写文章</h3>
+                <button class="modal-close" onclick="closeModal('articleModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">文章标题</label>
+                    <input type="text" class="form-input" id="articleTitle" placeholder="输入文章标题">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">分类</label>
+                        <select class="form-input" id="articleCategory">
+                            <option value="">加载中...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <select class="form-input" id="articleStatus">
+                            <option value="draft">草稿</option>
+                            <option value="published">发布</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">内容</label>
+                    <textarea class="form-input" id="articleContent" rows="8" placeholder="输入文章内容..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('articleModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveArticle()"><i class="fas fa-save"></i> 保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay" id="genericModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="genericModalTitle">添加</h3>
+                <button class="modal-close" onclick="closeModal('genericModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="genericModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('genericModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveGeneric()"><i class="fas fa-save"></i> 保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+        let currentPage = 'dashboard';
+        let currentScene = localStorage.getItem('adminScene') || 'personal';
+        let currentModalType = null;
+        
+        const sceneConfigs = {
+            personal: {
+                name: '个人博客',
+                icon: 'fa-user',
+                color: '#3b82f6',
+                desc: '深色极简风格，适合个人技术博客',
+                template: 'personal',
+                stats: [
+                    { label: '文章总数', icon: 'fa-file-alt', color: 'blue' },
+                    { label: '总阅读量', icon: 'fa-eye', color: 'green' },
+                    { label: '订阅者', icon: 'fa-users', color: 'purple' },
+                    { label: '评论数', icon: 'fa-comments', color: 'cyan' }
+                ],
+                nav: [
+                    { group: '概览', items: [
+                        { id: 'dashboard', icon: 'fa-chart-line', label: '控制中心' }
+                    ]},
+                    { group: '内容管理', items: [
+                        { id: 'articles', icon: 'fa-file-alt', label: '文章管理' },
+                        { id: 'categories', icon: 'fa-tags', label: '分类管理' },
+                        { id: 'comments', icon: 'fa-comments', label: '评论管理' }
+                    ]},
+                    { group: '用户互动', items: [
+                        { id: 'subscribers', icon: 'fa-users', label: '订阅者' },
+                        { id: 'messages', icon: 'fa-envelope', label: '留言板' }
+                    ]},
+                    { group: '系统', items: [
+                        { id: 'settings', icon: 'fa-cog', label: '系统设置' },
+                        { id: 'navigation', icon: 'fa-bars', label: '导航管理' },
+                        { id: 'ui-templates', icon: 'fa-palette', label: 'UI模板' }
+                    ]}
+                ],
+                actions: [
+                    { icon: 'fa-pen', title: '写文章', desc: '发布新内容', action: 'articleModal' },
+                    { icon: 'fa-list', title: '文章列表', desc: '管理文章', action: 'articles' },
+                    { icon: 'fa-comments', title: '评论审核', desc: '审核评论', action: 'comments' },
+                    { icon: 'fa-users', title: '订阅者', desc: '查看订阅', action: 'subscribers' }
+                ],
+                mainAction: { icon: 'fa-plus', label: '写文章', modal: 'articleModal' }
+            },
+            school: {
+                name: '学校教育',
+                icon: 'fa-graduation-cap',
+                color: '#10b981',
+                desc: '蓝色专业风格，适合学校和教育机构',
+                template: 'school',
+                stats: [
+                    { label: '学生总数', icon: 'fa-user-graduate', color: 'blue' },
+                    { label: '教师人数', icon: 'fa-chalkboard-teacher', color: 'green' },
+                    { label: '课程数量', icon: 'fa-book', color: 'purple' },
+                    { label: '班级数量', icon: 'fa-users', color: 'cyan' }
+                ],
+                nav: [
+                    { group: '概览', items: [
+                        { id: 'dashboard', icon: 'fa-chart-line', label: '控制中心' }
+                    ]},
+                    { group: '教学管理', items: [
+                        { id: 'courses', icon: 'fa-book', label: '课程管理' },
+                        { id: 'classes', icon: 'fa-users', label: '班级管理' },
+                        { id: 'teachers', icon: 'fa-chalkboard-teacher', label: '教师管理' }
+                    ]},
+                    { group: '学生管理', items: [
+                        { id: 'students', icon: 'fa-user-graduate', label: '学生管理' },
+                        { id: 'grades', icon: 'fa-chart-bar', label: '成绩管理' },
+                        { id: 'attendance', icon: 'fa-calendar-check', label: '考勤记录' }
+                    ]},
+                    { group: '系统', items: [
+                        { id: 'settings', icon: 'fa-cog', label: '系统设置' },
+                        { id: 'ui-templates', icon: 'fa-palette', label: 'UI模板' }
+                    ]}
+                ],
+                actions: [
+                    { icon: 'fa-book', title: '添加课程', desc: '创建课程', action: 'courseModal' },
+                    { icon: 'fa-user-plus', title: '添加学生', desc: '录入学生', action: 'studentModal' },
+                    { icon: 'fa-users', title: '班级管理', desc: '管理班级', action: 'classes' },
+                    { icon: 'fa-chart-bar', title: '成绩录入', desc: '录入成绩', action: 'grades' }
+                ],
+                mainAction: { icon: 'fa-plus', label: '添加课程', modal: 'courseModal' }
+            },
+            company: {
+                name: '企业管理',
+                icon: 'fa-building',
+                color: '#8b5cf6',
+                desc: '深色知识库风格，适合企业内部管理',
+                template: 'company',
+                stats: [
+                    { label: '员工总数', icon: 'fa-user-tie', color: 'blue' },
+                    { label: '部门数量', icon: 'fa-sitemap', color: 'green' },
+                    { label: '进行中项目', icon: 'fa-project-diagram', color: 'purple' },
+                    { label: '文档数量', icon: 'fa-folder-open', color: 'cyan' }
+                ],
+                nav: [
+                    { group: '概览', items: [
+                        { id: 'dashboard', icon: 'fa-chart-pie', label: '企业概览' }
+                    ]},
+                    { group: '组织架构', items: [
+                        { id: 'employees', icon: 'fa-user-tie', label: '员工管理' },
+                        { id: 'departments', icon: 'fa-sitemap', label: '部门管理' }
+                    ]},
+                    { group: '企业运营', items: [
+                        { id: 'projects', icon: 'fa-project-diagram', label: '项目管理' },
+                        { id: 'announcements', icon: 'fa-bullhorn', label: '企业公告' },
+                        { id: 'documents', icon: 'fa-folder-open', label: '文档中心' }
+                    ]},
+                    { group: '系统', items: [
+                        { id: 'settings', icon: 'fa-cog', label: '系统设置' },
+                        { id: 'ui-templates', icon: 'fa-palette', label: 'UI模板' }
+                    ]}
+                ],
+                actions: [
+                    { icon: 'fa-user-plus', title: '添加员工', desc: '录入员工', action: 'employeeModal' },
+                    { icon: 'fa-sitemap', title: '部门管理', desc: '组织架构', action: 'departments' },
+                    { icon: 'fa-plus-circle', title: '新建项目', desc: '创建项目', action: 'projectModal' },
+                    { icon: 'fa-bullhorn', title: '发布公告', desc: '企业公告', action: 'announcementModal' }
+                ],
+                mainAction: { icon: 'fa-plus', label: '添加员工', modal: 'employeeModal' }
+            },
+            training: {
+                name: '培训机构',
+                icon: 'fa-chalkboard-teacher',
+                color: '#f59e0b',
+                desc: '紫色活力风格，适合培训机构',
+                template: 'training',
+                stats: [
+                    { label: '学员总数', icon: 'fa-users', color: 'blue' },
+                    { label: '讲师人数', icon: 'fa-chalkboard-teacher', color: 'green' },
+                    { label: '课程数量', icon: 'fa-book', color: 'purple' },
+                    { label: '本月收入', icon: 'fa-yen-sign', color: 'orange' }
+                ],
+                nav: [
+                    { group: '概览', items: [
+                        { id: 'dashboard', icon: 'fa-chart-line', label: '控制中心' }
+                    ]},
+                    { group: '培训管理', items: [
+                        { id: 'courses', icon: 'fa-book', label: '课程管理' },
+                        { id: 'teachers', icon: 'fa-chalkboard-teacher', label: '讲师管理' },
+                        { id: 'students', icon: 'fa-users', label: '学员管理' }
+                    ]},
+                    { group: '运营管理', items: [
+                        { id: 'orders', icon: 'fa-shopping-cart', label: '订单管理' },
+                        { id: 'certificates', icon: 'fa-certificate', label: '证书管理' },
+                        { id: 'schedules', icon: 'fa-calendar-alt', label: '排课管理' }
+                    ]},
+                    { group: '系统', items: [
+                        { id: 'settings', icon: 'fa-cog', label: '系统设置' },
+                        { id: 'ui-templates', icon: 'fa-palette', label: 'UI模板' }
+                    ]}
+                ],
+                actions: [
+                    { icon: 'fa-book', title: '添加课程', desc: '创建课程', action: 'courseModal' },
+                    { icon: 'fa-user-plus', title: '添加学员', desc: '录入学员', action: 'studentModal' },
+                    { icon: 'fa-calendar-alt', title: '排课管理', desc: '安排课程', action: 'schedules' },
+                    { icon: 'fa-certificate', title: '证书管理', desc: '发放证书', action: 'certificates' }
+                ],
+                mainAction: { icon: 'fa-plus', label: '添加课程', modal: 'courseModal' }
+            },
+            'dev-community': {
+                name: '开发者社区',
+                icon: 'fa-code',
+                color: '#06b6d4',
+                desc: 'GitHub风格，适合技术社区',
+                template: 'dev-community',
+                stats: [
+                    { label: '注册用户', icon: 'fa-users', color: 'blue' },
+                    { label: '开源项目', icon: 'fa-code-branch', color: 'green' },
+                    { label: '技术文章', icon: 'fa-file-code', color: 'purple' },
+                    { label: '活跃贡献者', icon: 'fa-star', color: 'cyan' }
+                ],
+                nav: [
+                    { group: '概览', items: [
+                        { id: 'dashboard', icon: 'fa-chart-line', label: '控制中心' }
+                    ]},
+                    { group: '社区管理', items: [
+                        { id: 'projects', icon: 'fa-code-branch', label: '项目管理' },
+                        { id: 'articles', icon: 'fa-file-code', label: '文章管理' },
+                        { id: 'issues', icon: 'fa-bug', label: 'Issue管理' },
+                        { id: 'prs', icon: 'fa-code-pull-request', label: 'PR管理' }
+                    ]},
+                    { group: '用户管理', items: [
+                        { id: 'users', icon: 'fa-users', label: '用户管理' },
+                        { id: 'discussions', icon: 'fa-comments', label: '讨论区' }
+                    ]},
+                    { group: '系统', items: [
+                        { id: 'settings', icon: 'fa-cog', label: '系统设置' },
+                        { id: 'ui-templates', icon: 'fa-palette', label: 'UI模板' }
+                    ]}
+                ],
+                actions: [
+                    { icon: 'fa-code-branch', title: '新建项目', desc: '创建项目', action: 'projectModal' },
+                    { icon: 'fa-file-code', title: '写文章', desc: '发布文章', action: 'articleModal' },
+                    { icon: 'fa-bug', title: 'Issue管理', desc: '处理问题', action: 'issues' },
+                    { icon: 'fa-users', title: '用户管理', desc: '管理用户', action: 'users' }
+                ],
+                mainAction: { icon: 'fa-plus', label: '新建项目', modal: 'projectModal' }
+            }
+        };
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+        });
+        
+        function checkAuth() {
+            if (!token || !currentUser) {
+                window.location.href = '/login';
+                return;
+            }
+            
+            document.getElementById('userName').textContent = currentUser.username;
+            document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            
+            switchScene(currentScene);
+        }
+        
+        function switchScene(scene) {
+            currentScene = scene;
+            localStorage.setItem('adminScene', scene);
+            
+            const config = sceneConfigs[scene];
+            if (!config) return;
+            
+            document.getElementById('currentSceneName').textContent = config.name;
+            
+            renderNav(config.nav);
+            showDashboard();
+        }
+        
+        function renderNav(navGroups) {
+            const nav = document.getElementById('sidebarNav');
+            nav.innerHTML = navGroups.map(section => `
+                <div class="nav-section">
+                    <div class="nav-section-title">${section.group}</div>
+                    ${section.items.map(item => `
+                        <div class="nav-item ${currentPage === item.id ? 'active' : ''}" onclick="showPage('${item.id}')">
+                            <i class="fas ${item.icon}"></i>
+                            <span>${item.label}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+        }
+        
+        function showPage(pageId) {
+            currentPage = pageId;
+            const config = sceneConfigs[currentScene];
+            renderNav(config.nav);
+            
+            if (pageId === 'dashboard') {
+                showDashboard();
+            } else if (pageId === 'ui-templates') {
+                showUITemplates();
+            } else if (pageId === 'settings') {
+                showSettings();
+            } else if (pageId === 'articles') {
+                showArticles();
+            } else {
+                showGenericPage(pageId);
+            }
+        }
+        
+        function showDashboard() {
+            const config = sceneConfigs[currentScene];
+            
+            document.getElementById('pageTitle').textContent = config.name;
+            document.getElementById('mainActionBtn').innerHTML = `<i class="fas ${config.mainAction.icon}"></i> ${config.mainAction.label}`;
+            document.getElementById('mainActionBtn').onclick = () => openModal(config.mainAction.modal);
+            
+            const content = document.getElementById('contentArea');
+            content.innerHTML = `
+                <div class="stats-grid">
+                    ${config.stats.map(stat => `
+                        <div class="stat-card">
+                            <div class="stat-icon ${stat.color}"><i class="fas ${stat.icon}"></i></div>
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">${stat.label}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="quick-actions">
+                    ${config.actions.map(action => `
+                        <div class="quick-action" onclick="handleAction('${action.action}')">
+                            <div class="quick-action-icon"><i class="fas ${action.icon}"></i></div>
+                            <div class="quick-action-title">${action.title}</div>
+                            <div class="quick-action-desc">${action.desc}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">最近动态</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>暂无动态</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            loadDashboardStats();
+        }
+        
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/articles?limit=1');
+                const data = await response.json();
+                if (data.success) {
+                    const statCards = document.querySelectorAll('.stat-value');
+                    if (statCards[0]) statCards[0].textContent = data.data.total || 0;
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+        
+        function handleAction(action) {
+            if (action.includes('Modal')) {
+                openModal(action);
+            } else {
+                showPage(action);
+            }
+        }
+        
+        function showUITemplates() {
+            document.getElementById('pageTitle').textContent = 'UI模板';
+            document.getElementById('mainActionBtn').innerHTML = '<i class="fas fa-palette"></i> 切换模板';
+            
+            const content = document.getElementById('contentArea');
+            content.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">选择应用场景</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="template-grid">
+                            ${Object.entries(sceneConfigs).map(([key, config]) => `
+                                <div class="template-card ${currentScene === key ? 'active' : ''}" onclick="selectTemplate('${key}')">
+                                    <div class="template-icon" style="background: ${config.color};">
+                                        <i class="fas ${config.icon}"></i>
+                                    </div>
+                                    <div class="template-name">${config.name}</div>
+                                    <div class="template-desc">${config.desc}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        async function selectTemplate(templateKey) {
+            const config = sceneConfigs[templateKey];
+            
+            try {
+                const response = await fetch('/api/template', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ template: config.template })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    switchScene(templateKey);
+                    alert('已切换到: ' + config.name);
+                }
+            } catch (error) {
+                alert('切换失败: ' + error.message);
+            }
+        }
+        
+        function showArticles() {
+            document.getElementById('pageTitle').textContent = '文章管理';
+            document.getElementById('mainActionBtn').innerHTML = '<i class="fas fa-plus"></i> 写文章';
+            document.getElementById('mainActionBtn').onclick = () => openModal('articleModal');
+            
+            const content = document.getElementById('contentArea');
+            content.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">文章列表</h3>
+                        <button class="btn btn-primary" onclick="openModal('articleModal')">
+                            <i class="fas fa-plus"></i> 写文章
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>标题</th>
+                                        <th>分类</th>
+                                        <th>状态</th>
+                                        <th>阅读量</th>
+                                        <th>创建时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="articlesTable">
+                                    <tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i><p>暂无文章</p></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            loadArticles();
+        }
+        
+        async function loadArticles() {
+            try {
+                const response = await fetch('/api/articles');
+                const data = await response.json();
+                
+                if (data.success && data.data.articles.length > 0) {
+                    const tbody = document.getElementById('articlesTable');
+                    tbody.innerHTML = data.data.articles.map(article => `
+                        <tr>
+                            <td>${article.title}</td>
+                            <td>${article.category || '未分类'}</td>
+                            <td><span class="status-badge ${article.status === 'published' ? 'active' : 'pending'}">${article.status === 'published' ? '已发布' : '草稿'}</span></td>
+                            <td>${article.views || 0}</td>
+                            <td>${new Date(article.createdAt).toLocaleDateString()}</td>
+                            <td>
+                                <button class="btn btn-secondary btn-sm" onclick="editArticle('${article._id}')"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteArticle('${article._id}')"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('加载文章失败:', error);
+            }
+        }
+        
+        function showSettings() {
+            document.getElementById('pageTitle').textContent = '系统设置';
+            document.getElementById('mainActionBtn').innerHTML = '<i class="fas fa-save"></i> 保存设置';
+            document.getElementById('mainActionBtn').onclick = saveSettings;
+            
+            const content = document.getElementById('contentArea');
+            content.innerHTML = `
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">基本设置</h3></div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">网站名称</label>
+                            <input type="text" class="form-input" id="settingSiteName" placeholder="逍遥安全实验室">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">网站描述</label>
+                            <textarea class="form-input" id="settingSiteDesc" rows="3" placeholder="网站描述..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">修改密码</h3></div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label class="form-label">当前密码</label>
+                            <input type="password" class="form-input" id="currentPassword" placeholder="输入当前密码">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">新密码</label>
+                            <input type="password" class="form-input" id="newPassword" placeholder="输入新密码">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">确认新密码</label>
+                            <input type="password" class="form-input" id="confirmPassword" placeholder="再次输入新密码">
+                        </div>
+                        <button class="btn btn-primary" onclick="changePassword()"><i class="fas fa-key"></i> 修改密码</button>
+                    </div>
+                </div>
+            `;
+            
+            loadSettings();
+        }
+        
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const data = await response.json();
+                if (data.success && data.data) {
+                    if (data.data.siteName) document.getElementById('settingSiteName').value = data.data.siteName;
+                    if (data.data.siteDesc) document.getElementById('settingSiteDesc').value = data.data.siteDesc;
+                }
+            } catch (error) {
+                console.error('加载设置失败:', error);
+            }
+        }
+        
+        async function saveSettings() {
+            const siteName = document.getElementById('settingSiteName').value;
+            const siteDesc = document.getElementById('settingSiteDesc').value;
+            
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ siteName, siteDesc })
+                });
+                
+                const data = await response.json();
+                alert(data.success ? '设置已保存' : (data.message || '保存失败'));
+            } catch (error) {
+                alert('保存失败: ' + error.message);
+            }
+        }
+        
+        async function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert('请填写所有密码字段');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                alert('两次输入的新密码不一致');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/password', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('密码修改成功，请重新登录');
+                    logout();
+                } else {
+                    alert(data.message || '修改失败');
+                }
+            } catch (error) {
+                alert('修改失败: ' + error.message);
+            }
+        }
+        
+        function showGenericPage(pageId) {
+            const pageConfigs = {
+                'courses': { 
+                    title: '课程管理', 
+                    columns: ['课程名称', '讲师', '时长', '价格', '状态', '操作'],
+                    icon: 'fa-book',
+                    color: 'blue'
+                },
+                'classes': { 
+                    title: '班级管理', 
+                    columns: ['班级名称', '班主任', '学生数', '创建时间', '状态', '操作'],
+                    icon: 'fa-users',
+                    color: 'green'
+                },
+                'teachers': { 
+                    title: '教师管理', 
+                    columns: ['姓名', '工号', '学科', '联系电话', '状态', '操作'],
+                    icon: 'fa-chalkboard-teacher',
+                    color: 'purple'
+                },
+                'students': { 
+                    title: '学生管理', 
+                    columns: ['姓名', '学号', '班级', '联系方式', '状态', '操作'],
+                    icon: 'fa-user-graduate',
+                    color: 'cyan'
+                },
+                'grades': { 
+                    title: '成绩管理', 
+                    columns: ['学生', '课程', '成绩', '学期', '录入时间', '操作'],
+                    icon: 'fa-chart-bar',
+                    color: 'orange'
+                },
+                'attendance': { 
+                    title: '考勤记录', 
+                    columns: ['学生', '班级', '日期', '状态', '备注', '操作'],
+                    icon: 'fa-calendar-check',
+                    color: 'blue'
+                },
+                'employees': { 
+                    title: '员工管理', 
+                    columns: ['姓名', '工号', '部门', '职位', '状态', '操作'],
+                    icon: 'fa-user-tie',
+                    color: 'purple'
+                },
+                'departments': { 
+                    title: '部门管理', 
+                    columns: ['部门名称', '负责人', '人数', '创建时间', '状态', '操作'],
+                    icon: 'fa-sitemap',
+                    color: 'green'
+                },
+                'projects': { 
+                    title: '项目管理', 
+                    columns: ['项目名称', '负责人', '进度', '截止日期', '状态', '操作'],
+                    icon: 'fa-project-diagram',
+                    color: 'blue'
+                },
+                'announcements': { 
+                    title: '企业公告', 
+                    columns: ['标题', '发布人', '发布时间', '阅读量', '状态', '操作'],
+                    icon: 'fa-bullhorn',
+                    color: 'orange'
+                },
+                'documents': { 
+                    title: '文档中心', 
+                    columns: ['文档名称', '类型', '大小', '上传者', '上传时间', '操作'],
+                    icon: 'fa-folder-open',
+                    color: 'cyan'
+                },
+                'orders': { 
+                    title: '订单管理', 
+                    columns: ['订单号', '学员', '课程', '金额', '状态', '操作'],
+                    icon: 'fa-shopping-cart',
+                    color: 'green'
+                },
+                'certificates': { 
+                    title: '证书管理', 
+                    columns: ['证书名称', '学员', '课程', '颁发日期', '状态', '操作'],
+                    icon: 'fa-certificate',
+                    color: 'orange'
+                },
+                'schedules': { 
+                    title: '排课管理', 
+                    columns: ['课程', '讲师', '教室', '时间', '状态', '操作'],
+                    icon: 'fa-calendar-alt',
+                    color: 'blue'
+                },
+                'issues': { 
+                    title: 'Issue管理', 
+                    columns: ['标题', '项目', '优先级', '状态', '创建时间', '操作'],
+                    icon: 'fa-bug',
+                    color: 'red'
+                },
+                'prs': { 
+                    title: 'PR管理', 
+                    columns: ['标题', '项目', '作者', '状态', '创建时间', '操作'],
+                    icon: 'fa-code-pull-request',
+                    color: 'purple'
+                },
+                'discussions': { 
+                    title: '讨论区', 
+                    columns: ['主题', '作者', '回复数', '最后回复', '状态', '操作'],
+                    icon: 'fa-comments',
+                    color: 'cyan'
+                },
+                'subscribers': { 
+                    title: '订阅者', 
+                    columns: ['邮箱', '订阅时间', '状态', '操作'],
+                    icon: 'fa-envelope',
+                    color: 'blue'
+                },
+                'messages': { 
+                    title: '留言板', 
+                    columns: ['留言者', '内容', '时间', '状态', '操作'],
+                    icon: 'fa-comment',
+                    color: 'green'
+                },
+                'categories': { 
+                    title: '分类管理', 
+                    columns: ['分类名称', '文章数', '创建时间', '状态', '操作'],
+                    icon: 'fa-tags',
+                    color: 'purple'
+                },
+                'comments': { 
+                    title: '评论管理', 
+                    columns: ['评论者', '内容', '文章', '时间', '状态', '操作'],
+                    icon: 'fa-comments',
+                    color: 'cyan'
+                },
+                'users': { 
+                    title: '用户管理', 
+                    columns: ['用户名', '邮箱', '角色', '注册时间', '状态', '操作'],
+                    icon: 'fa-users',
+                    color: 'blue'
+                },
+                'navigation': {
+                    title: '导航管理',
+                    columns: ['导航名称', '图标', '链接', '排序', '状态', '操作'],
+                    icon: 'fa-bars',
+                    color: 'purple'
+                }
+            };
+            
+            const config = pageConfigs[pageId];
+            if (!config) {
+                document.getElementById('contentArea').innerHTML = `
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="empty-state">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <p>页面不存在</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            document.getElementById('pageTitle').textContent = config.title;
+            document.getElementById('mainActionBtn').innerHTML = `<i class="fas fa-plus"></i> 添加${config.title.replace('管理', '')}`;
+            document.getElementById('mainActionBtn').onclick = () => {
+                currentModalType = pageId;
+                showGenericModal(pageId, config);
+            };
+            
+            const content = document.getElementById('contentArea');
+            content.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">${config.title}</h3>
+                        <button class="btn btn-primary" onclick="showGenericModal('${pageId}', ${JSON.stringify(config).replace(/"/g, '&quot;')})">
+                            <i class="fas fa-plus"></i> 添加
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        ${config.columns.map(col => `<th>${col}</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody id="${pageId}Table">
+                                    <tr>
+                                        <td colspan="${config.columns.length}" class="empty-state">
+                                            <i class="fas ${config.icon}"></i>
+                                            <p>暂无数据，点击上方"添加"按钮创建</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            loadGenericData(pageId);
+        }
+        
+        function showGenericModal(pageId, config) {
+            currentModalType = pageId;
+            document.getElementById('genericModalTitle').textContent = '添加' + (config.title.replace('管理', '') || '');
+            
+            const formFields = generateFormFields(pageId);
+            document.getElementById('genericModalBody').innerHTML = formFields;
+            
+            openModal('genericModal');
+        }
+        
+        function generateFormFields(pageId) {
+            const fields = {
+                'courses': `
+                    <div class="form-group"><label class="form-label">课程名称</label><input type="text" class="form-input" id="itemName" placeholder="输入课程名称"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">讲师</label><input type="text" class="form-input" id="itemTeacher" placeholder="讲师姓名"></div>
+                        <div class="form-group"><label class="form-label">时长</label><input type="text" class="form-input" id="itemDuration" placeholder="如: 30课时"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">价格</label><input type="number" class="form-input" id="itemPrice" placeholder="课程价格"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">上架</option><option value="inactive">下架</option></select></div>
+                    </div>
+                `,
+                'classes': `
+                    <div class="form-group"><label class="form-label">班级名称</label><input type="text" class="form-input" id="itemName" placeholder="输入班级名称"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">班主任</label><input type="text" class="form-input" id="itemTeacher" placeholder="班主任姓名"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">正常</option><option value="inactive">停用</option></select></div>
+                    </div>
+                `,
+                'teachers': `
+                    <div class="form-group"><label class="form-label">姓名</label><input type="text" class="form-input" id="itemName" placeholder="输入姓名"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">工号</label><input type="text" class="form-input" id="itemCode" placeholder="工号"></div>
+                        <div class="form-group"><label class="form-label">学科</label><input type="text" class="form-input" id="itemSubject" placeholder="教授学科"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">联系电话</label><input type="text" class="form-input" id="itemPhone" placeholder="联系电话"></div>
+                `,
+                'students': `
+                    <div class="form-group"><label class="form-label">姓名</label><input type="text" class="form-input" id="itemName" placeholder="输入姓名"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">学号</label><input type="text" class="form-input" id="itemCode" placeholder="学号"></div>
+                        <div class="form-group"><label class="form-label">班级</label><input type="text" class="form-input" id="itemClass" placeholder="所属班级"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">联系方式</label><input type="text" class="form-input" id="itemPhone" placeholder="联系方式"></div>
+                `,
+                'employees': `
+                    <div class="form-group"><label class="form-label">姓名</label><input type="text" class="form-input" id="itemName" placeholder="输入姓名"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">工号</label><input type="text" class="form-input" id="itemCode" placeholder="工号"></div>
+                        <div class="form-group"><label class="form-label">部门</label><input type="text" class="form-input" id="itemDept" placeholder="所属部门"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">职位</label><input type="text" class="form-input" id="itemPosition" placeholder="职位"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">在职</option><option value="inactive">离职</option></select></div>
+                    </div>
+                `,
+                'departments': `
+                    <div class="form-group"><label class="form-label">部门名称</label><input type="text" class="form-input" id="itemName" placeholder="输入部门名称"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">负责人</label><input type="text" class="form-input" id="itemManager" placeholder="部门负责人"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">正常</option><option value="inactive">停用</option></select></div>
+                    </div>
+                `,
+                'projects': `
+                    <div class="form-group"><label class="form-label">项目名称</label><input type="text" class="form-input" id="itemName" placeholder="输入项目名称"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">负责人</label><input type="text" class="form-input" id="itemManager" placeholder="项目负责人"></div>
+                        <div class="form-group"><label class="form-label">进度</label><input type="number" class="form-input" id="itemProgress" placeholder="0-100" min="0" max="100"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">截止日期</label><input type="date" class="form-input" id="itemDeadline"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">进行中</option><option value="completed">已完成</option><option value="paused">暂停</option></select></div>
+                    </div>
+                `,
+                'announcements': `
+                    <div class="form-group"><label class="form-label">标题</label><input type="text" class="form-input" id="itemName" placeholder="输入公告标题"></div>
+                    <div class="form-group"><label class="form-label">内容</label><textarea class="form-input" id="itemContent" rows="4" placeholder="公告内容"></textarea></div>
+                    <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">发布</option><option value="draft">草稿</option></select></div>
+                `,
+                'orders': `
+                    <div class="form-group"><label class="form-label">学员</label><input type="text" class="form-input" id="itemStudent" placeholder="学员姓名"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">课程</label><input type="text" class="form-input" id="itemCourse" placeholder="课程名称"></div>
+                        <div class="form-group"><label class="form-label">金额</label><input type="number" class="form-input" id="itemAmount" placeholder="订单金额"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="pending">待支付</option><option value="paid">已支付</option><option value="completed">已完成</option></select></div>
+                `,
+                'certificates': `
+                    <div class="form-group"><label class="form-label">证书名称</label><input type="text" class="form-input" id="itemName" placeholder="输入证书名称"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">学员</label><input type="text" class="form-input" id="itemStudent" placeholder="学员姓名"></div>
+                        <div class="form-group"><label class="form-label">课程</label><input type="text" class="form-input" id="itemCourse" placeholder="关联课程"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">已颁发</option><option value="pending">待颁发</option></select></div>
+                `,
+                'schedules': `
+                    <div class="form-group"><label class="form-label">课程</label><input type="text" class="form-input" id="itemCourse" placeholder="课程名称"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">讲师</label><input type="text" class="form-input" id="itemTeacher" placeholder="讲师姓名"></div>
+                        <div class="form-group"><label class="form-label">教室</label><input type="text" class="form-input" id="itemRoom" placeholder="教室"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">时间</label><input type="datetime-local" class="form-input" id="itemTime"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">已安排</option><option value="cancelled">已取消</option></select></div>
+                    </div>
+                `,
+                'issues': `
+                    <div class="form-group"><label class="form-label">标题</label><input type="text" class="form-input" id="itemName" placeholder="Issue标题"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">项目</label><input type="text" class="form-input" id="itemProject" placeholder="所属项目"></div>
+                        <div class="form-group"><label class="form-label">优先级</label><select class="form-input" id="itemPriority"><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">描述</label><textarea class="form-input" id="itemContent" rows="3" placeholder="Issue描述"></textarea></div>
+                `,
+                'prs': `
+                    <div class="form-group"><label class="form-label">标题</label><input type="text" class="form-input" id="itemName" placeholder="PR标题"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">项目</label><input type="text" class="form-input" id="itemProject" placeholder="所属项目"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="open">开放</option><option value="merged">已合并</option><option value="closed">已关闭</option></select></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">描述</label><textarea class="form-input" id="itemContent" rows="3" placeholder="PR描述"></textarea></div>
+                `,
+                'discussions': `
+                    <div class="form-group"><label class="form-label">主题</label><input type="text" class="form-input" id="itemName" placeholder="讨论主题"></div>
+                    <div class="form-group"><label class="form-label">内容</label><textarea class="form-input" id="itemContent" rows="4" placeholder="讨论内容"></textarea></div>
+                `,
+                'subscribers': `
+                    <div class="form-group"><label class="form-label">邮箱</label><input type="email" class="form-input" id="itemEmail" placeholder="订阅者邮箱"></div>
+                    <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">已订阅</option><option value="inactive">已取消</option></select></div>
+                `,
+                'messages': `
+                    <div class="form-group"><label class="form-label">留言者</label><input type="text" class="form-input" id="itemName" placeholder="留言者姓名"></div>
+                    <div class="form-group"><label class="form-label">内容</label><textarea class="form-input" id="itemContent" rows="4" placeholder="留言内容"></textarea></div>
+                `,
+                'categories': `
+                    <div class="form-group"><label class="form-label">分类名称</label><input type="text" class="form-input" id="itemName" placeholder="输入分类名称"></div>
+                    <div class="form-group"><label class="form-label">描述</label><textarea class="form-input" id="itemContent" rows="2" placeholder="分类描述"></textarea></div>
+                `,
+                'comments': `
+                    <div class="form-group"><label class="form-label">评论者</label><input type="text" class="form-input" id="itemName" placeholder="评论者"></div>
+                    <div class="form-group"><label class="form-label">内容</label><textarea class="form-input" id="itemContent" rows="3" placeholder="评论内容"></textarea></div>
+                    <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">已审核</option><option value="pending">待审核</option></select></div>
+                `,
+                'users': `
+                    <div class="form-group"><label class="form-label">用户名</label><input type="text" class="form-input" id="itemName" placeholder="用户名"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">邮箱</label><input type="email" class="form-input" id="itemEmail" placeholder="邮箱"></div>
+                        <div class="form-group"><label class="form-label">角色</label><select class="form-input" id="itemRole"><option value="user">普通用户</option><option value="admin">管理员</option></select></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">正常</option><option value="inactive">禁用</option></select></div>
+                `,
+                'grades': `
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">学生</label><input type="text" class="form-input" id="itemStudent" placeholder="学生姓名"></div>
+                        <div class="form-group"><label class="form-label">课程</label><input type="text" class="form-input" id="itemCourse" placeholder="课程名称"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">成绩</label><input type="number" class="form-input" id="itemScore" placeholder="成绩" min="0" max="100"></div>
+                        <div class="form-group"><label class="form-label">学期</label><input type="text" class="form-input" id="itemSemester" placeholder="如: 2024春季"></div>
+                    </div>
+                `,
+                'attendance': `
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">学生</label><input type="text" class="form-input" id="itemStudent" placeholder="学生姓名"></div>
+                        <div class="form-group"><label class="form-label">班级</label><input type="text" class="form-input" id="itemClass" placeholder="班级"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">日期</label><input type="date" class="form-input" id="itemDate"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="present">出勤</option><option value="absent">缺勤</option><option value="late">迟到</option><option value="leave">请假</option></select></div>
+                    </div>
+                `,
+                'documents': `
+                    <div class="form-group"><label class="form-label">文档名称</label><input type="text" class="form-input" id="itemName" placeholder="文档名称"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">类型</label><select class="form-input" id="itemType"><option value="pdf">PDF</option><option value="doc">Word</option><option value="xls">Excel</option><option value="other">其他</option></select></div>
+                        <div class="form-group"><label class="form-label">上传者</label><input type="text" class="form-input" id="itemUploader" placeholder="上传者"></div>
+                    </div>
+                `,
+                'navigation': `
+                    <div class="form-group"><label class="form-label">导航名称</label><input type="text" class="form-input" id="itemName" placeholder="如：首页"></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">图标</label><input type="text" class="form-input" id="itemIcon" placeholder="如：fa-home"></div>
+                        <div class="form-group"><label class="form-label">链接</label><input type="text" class="form-input" id="itemLink" placeholder="如：/ 或 /articles"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">排序</label><input type="number" class="form-input" id="itemSort" placeholder="数字越小越靠前" value="0"></div>
+                        <div class="form-group"><label class="form-label">状态</label><select class="form-input" id="itemStatus"><option value="active">显示</option><option value="inactive">隐藏</option></select></div>
+                    </div>
+                `
+            };
+            
+            return fields[pageId] || `
+                <div class="form-group">
+                    <label class="form-label">名称</label>
+                    <input type="text" class="form-input" id="itemName" placeholder="输入名称">
+                </div>
+            `;
+        }
+        
+        async function loadGenericData(pageId) {
+            try {
+                const response = await fetch(`/api/data/${pageId}/${currentScene}`);
+                const data = await response.json();
+                
+                if (data.success && data.data.items && data.data.items.length > 0) {
+                    renderGenericTable(pageId, data.data.items);
+                }
+            } catch (error) {
+                console.log('暂无数据');
+            }
+        }
+        
+        function renderGenericTable(pageId, items) {
+            const tbody = document.getElementById(`${pageId}Table`);
+            if (!tbody || !items.length) return;
+            
+            if (pageId === 'navigation') {
+                tbody.innerHTML = items.map((item, index) => `
+                    <tr>
+                        <td>${item.name || '-'}</td>
+                        <td><i class="fas ${item.icon || 'fa-link'}"></i> ${item.icon || '-'}</td>
+                        <td>${item.link || '-'}</td>
+                        <td>${item.sort || 0}</td>
+                        <td><span class="status-badge ${item.status === 'active' ? 'active' : 'inactive'}">${item.status === 'active' ? '显示' : '隐藏'}</span></td>
+                        <td>
+                            <button class="btn btn-secondary btn-sm" onclick="editGeneric('${pageId}', '${item._id || index}')"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteGeneric('${pageId}', '${item._id || index}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+                return;
+            }
+            
+            tbody.innerHTML = items.map((item, index) => `
+                <tr>
+                    <td>${item.name || item.title || item.email || '-'}</td>
+                    <td>${item.teacher || item.manager || item.author || item.dept || item.project || item.student || item.course || '-'}</td>
+                    <td>${item.duration || item.progress || item.amount || item.code || item.subject || item.class || item.phone || item.type || item.priority || '-'}</td>
+                    <td>${item.price || item.deadline || item.semester || item.date || item.time || item.size || item.role || item.status || '-'}</td>
+                    <td><span class="status-badge ${item.status === 'active' || item.status === 'published' || item.status === 'paid' ? 'active' : item.status === 'pending' ? 'pending' : 'inactive'}">${getStatusText(item.status)}</span></td>
+                    <td>
+                        <button class="btn btn-secondary btn-sm" onclick="editGeneric('${pageId}', '${item._id || index}')"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteGeneric('${pageId}', '${item._id || index}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function getStatusText(status) {
+            const statusMap = {
+                'active': '正常', 'inactive': '停用', 'pending': '待处理',
+                'published': '已发布', 'draft': '草稿', 'paid': '已支付',
+                'completed': '已完成', 'open': '开放', 'merged': '已合并',
+                'closed': '已关闭', 'present': '出勤', 'absent': '缺勤',
+                'late': '迟到', 'leave': '请假', 'high': '高', 'medium': '中', 'low': '低'
+            };
+            return statusMap[status] || status || '正常';
+        }
+        
+        async function saveGeneric() {
+            const name = document.getElementById('itemName')?.value || 
+                        document.getElementById('itemEmail')?.value ||
+                        document.getElementById('itemStudent')?.value ||
+                        document.getElementById('itemTitle')?.value || '';
+            
+            if (!name) {
+                alert('请填写必要信息');
+                return;
+            }
+            
+            const data = {
+                name: name,
+                teacher: document.getElementById('itemTeacher')?.value,
+                manager: document.getElementById('itemManager')?.value,
+                duration: document.getElementById('itemDuration')?.value,
+                price: document.getElementById('itemPrice')?.value,
+                progress: document.getElementById('itemProgress')?.value,
+                status: document.getElementById('itemStatus')?.value || 'active',
+                code: document.getElementById('itemCode')?.value,
+                subject: document.getElementById('itemSubject')?.value,
+                phone: document.getElementById('itemPhone')?.value,
+                class: document.getElementById('itemClass')?.value,
+                dept: document.getElementById('itemDept')?.value,
+                position: document.getElementById('itemPosition')?.value,
+                deadline: document.getElementById('itemDeadline')?.value,
+                content: document.getElementById('itemContent')?.value,
+                student: document.getElementById('itemStudent')?.value,
+                course: document.getElementById('itemCourse')?.value,
+                amount: document.getElementById('itemAmount')?.value,
+                project: document.getElementById('itemProject')?.value,
+                priority: document.getElementById('itemPriority')?.value,
+                email: document.getElementById('itemEmail')?.value,
+                role: document.getElementById('itemRole')?.value,
+                score: document.getElementById('itemScore')?.value,
+                semester: document.getElementById('itemSemester')?.value,
+                date: document.getElementById('itemDate')?.value,
+                type: document.getElementById('itemType')?.value,
+                uploader: document.getElementById('itemUploader')?.value,
+                room: document.getElementById('itemRoom')?.value,
+                time: document.getElementById('itemTime')?.value,
+                icon: document.getElementById('itemIcon')?.value,
+                link: document.getElementById('itemLink')?.value,
+                sort: document.getElementById('itemSort')?.value
+            };
+            
+            try {
+                const response = await fetch(`/api/data/${currentModalType}/${currentScene}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('保存成功');
+                    closeModal('genericModal');
+                    showGenericPage(currentModalType);
+                } else {
+                    alert(result.message || '保存失败');
+                }
+            } catch (error) {
+                alert('保存失败: ' + error.message);
+            }
+        }
+        
+        async function deleteGeneric(pageId, id) {
+            if (!confirm('确定要删除吗？')) return;
+            
+            try {
+                const response = await fetch(`/api/data/${pageId}/${currentScene}/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('删除成功');
+                    showGenericPage(pageId);
+                } else {
+                    alert(data.message || '删除失败');
+                }
+            } catch (error) {
+                alert('删除失败: ' + error.message);
+            }
+        }
+        
+        function editGeneric(pageId, id) {
+            alert('编辑功能开发中，ID: ' + id);
+        }
+        
+        function openModal(id) {
+            currentModalType = id;
+            document.getElementById(id).classList.add('active');
+            
+            if (id === 'articleModal') {
+                loadCategories();
+            }
+        }
+        
+        async function loadCategories() {
+            const select = document.getElementById('articleCategory');
+            select.innerHTML = '<option value="">加载中...</option>';
+            
+            try {
+                const response = await fetch(`/api/data/categories/${currentScene}`);
+                const data = await response.json();
+                
+                if (data.success && data.data.items && data.data.items.length > 0) {
+                    select.innerHTML = data.data.items.map(item => 
+                        `<option value="${item.name}">${item.name}</option>`
+                    ).join('');
+                } else {
+                    select.innerHTML = `
+                        <option value="技术">技术</option>
+                        <option value="安全">安全</option>
+                        <option value="教程">教程</option>
+                        <option value="其他">其他</option>
+                    `;
+                }
+            } catch (error) {
+                select.innerHTML = `
+                    <option value="技术">技术</option>
+                    <option value="安全">安全</option>
+                    <option value="教程">教程</option>
+                    <option value="其他">其他</option>
+                `;
+            }
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            currentModalType = null;
+        }
+        
+        async function saveArticle() {
+            const title = document.getElementById('articleTitle').value;
+            const category = document.getElementById('articleCategory').value;
+            const status = document.getElementById('articleStatus').value;
+            const content = document.getElementById('articleContent').value;
+            
+            if (!title) { alert('请输入文章标题'); return; }
+            
+            try {
+                const response = await fetch('/api/articles', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ title, category, status, content })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('文章保存成功');
+                    closeModal('articleModal');
+                    showArticles();
+                } else {
+                    alert(data.message || '保存失败');
+                }
+            } catch (error) {
+                alert('保存失败: ' + error.message);
+            }
+        }
+        
+        async function deleteArticle(id) {
+            if (!confirm('确定要删除这篇文章吗？')) return;
+            
+            try {
+                const response = await fetch(`/api/articles/${id}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    alert('删除成功');
+                    loadArticles();
+                } else {
+                    alert(data.message || '删除失败');
+                }
+            } catch (error) {
+                alert('删除失败: ' + error.message);
+            }
+        }
+        
+        function saveGeneric() {
+            alert('保存成功');
+            closeModal('genericModal');
+        }
+        
+        function refreshData() {
+            showPage(currentPage);
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+</html>

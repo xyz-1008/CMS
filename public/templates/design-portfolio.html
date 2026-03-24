@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创意工坊 - 设计师作品集</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #fffbf7;
+            --bg-secondary: #fff5eb;
+            --accent-coral: #ff6b6b;
+            --accent-mint: #4ecdc4;
+            --accent-yellow: #ffe66d;
+            --accent-purple: #a855f7;
+            --text-dark: #2d3436;
+            --text-gray: #636e72;
+            --shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg-primary); color: var(--text-dark); line-height: 1.6; }
+        
+        .navbar { padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent-coral), var(--accent-yellow)); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: white; transform: rotate(-5deg); }
+        .logo-text { font-size: 1.5rem; font-weight: 800; color: var(--text-dark); }
+        .nav-links { display: flex; gap: 40px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-gray); font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--accent-coral); }
+        .btn { padding: 12px 28px; border-radius: 50px; font-weight: 600; cursor: pointer; border: none; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, var(--accent-coral), #ff8e8e); color: white; box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5); }
+        
+        .hero { padding: 60px; text-align: center; position: relative; }
+        .hero h1 { font-size: 4rem; font-weight: 900; margin-bottom: 20px; line-height: 1.1; }
+        .hero h1 span { background: linear-gradient(135deg, var(--accent-coral), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 1.3rem; color: var(--text-gray); margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .hero-stats { display: flex; justify-content: center; gap: 60px; margin-top: 50px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 2.5rem; font-weight: 800; color: var(--accent-coral); }
+        .stat-label { color: var(--text-gray); }
+        
+        .categories { padding: 40px 60px; }
+        .cat-scroll { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .cat-btn { padding: 12px 24px; background: white; border: 2px solid #eee; border-radius: 50px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .cat-btn:hover, .cat-btn.active { border-color: var(--accent-coral); color: var(--accent-coral); background: rgba(255, 107, 107, 0.05); }
+        
+        .works { padding: 40px 60px 80px; }
+        .works-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .work-card { background: white; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); transition: all 0.4s; cursor: pointer; }
+        .work-card:hover { transform: translateY(-10px) rotate(-1deg); box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+        .work-thumb { height: 220px; position: relative; overflow: hidden; }
+        .work-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .work-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 107, 107, 0.8), rgba(168, 85, 247, 0.8)); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
+        .work-card:hover .work-overlay { opacity: 1; }
+        .work-overlay i { font-size: 2rem; color: white; }
+        .work-content { padding: 24px; }
+        .work-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+        .work-desc { color: var(--text-gray); font-size: 0.9rem; margin-bottom: 16px; }
+        .work-footer { display: flex; justify-content: space-between; align-items: center; }
+        .work-author { display: flex; align-items: center; gap: 10px; }
+        .author-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-mint), var(--accent-purple)); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; }
+        .author-name { font-weight: 500; font-size: 0.9rem; }
+        .work-likes { display: flex; align-items: center; gap: 6px; color: var(--accent-coral); }
+        
+        .features { padding: 80px 60px; background: var(--bg-secondary); }
+        .features-inner { max-width: 1200px; margin: 0 auto; }
+        .section-title { text-align: center; font-size: 2.5rem; font-weight: 800; margin-bottom: 60px; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+        .feature-card { text-align: center; padding: 40px 30px; background: white; border-radius: 24px; box-shadow: var(--shadow); }
+        .feature-icon { width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 2rem; }
+        .feature-icon.coral { background: linear-gradient(135deg, var(--accent-coral), #ff8e8e); color: white; }
+        .feature-icon.mint { background: linear-gradient(135deg, var(--accent-mint), #7ed6d0); color: white; }
+        .feature-icon.purple { background: linear-gradient(135deg, var(--accent-purple), #c084fc); color: white; }
+        .feature-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 12px; }
+        .feature-desc { color: var(--text-gray); }
+        
+        .cta { padding: 100px 60px; text-align: center; background: linear-gradient(135deg, var(--accent-coral), var(--accent-purple)); color: white; }
+        .cta h2 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; }
+        .cta p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 40px; }
+        .btn-white { background: white; color: var(--accent-coral); padding: 16px 40px; font-size: 1.1rem; }
+        .btn-white:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        
+        footer { padding: 60px; background: var(--text-dark); color: white; }
+        .footer-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+        .footer-brand p { color: rgba(255,255,255,0.7); margin-top: 15px; }
+        .footer-col h4 { margin-bottom: 20px; }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 12px; }
+        .footer-col a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .footer-col a:hover { color: white; }
+        
+        .floating-shapes { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+        .shape { position: absolute; border-radius: 50%; opacity: 0.1; }
+        .shape-1 { width: 400px; height: 400px; background: var(--accent-coral); top: -100px; right: -100px; }
+        .shape-2 { width: 300px; height: 300px; background: var(--accent-mint); bottom: 20%; left: -50px; }
+        .shape-3 { width: 200px; height: 200px; background: var(--accent-yellow); top: 50%; right: 10%; }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <nav class="navbar">
+        <a href="#" class="logo">
+            <div class="logo-icon"><i class="fas fa-palette"></i></div>
+            <span class="logo-text">创意工坊</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#">发现</a></li>
+            <li><a href="#">设计师</a></li>
+            <li><a href="#">灵感</a></li>
+            <li><a href="#">招聘</a></li>
+        </ul>
+        <div style="display: flex; gap: 15px;">
+            <button class="btn" style="background: none; color: var(--text-gray);">登录</button>
+            <button class="btn btn-primary">注册</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>发现<span>创意</span>的力量</h1>
+        <p>汇聚全球顶尖设计师，展示最前沿的设计作品，激发无限灵感</p>
+        <button class="btn btn-primary" style="padding: 16px 40px; font-size: 1.1rem;"><i class="fas fa-upload"></i> 上传作品</button>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <div class="stat-value">50K+</div>
+                <div class="stat-label">设计师</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">200K+</div>
+                <div class="stat-label">作品</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">5M+</div>
+                <div class="stat-label">灵感收藏</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="categories">
+        <div class="cat-scroll">
+            <button class="cat-btn active">全部</button>
+            <button class="cat-btn">UI设计</button>
+            <button class="cat-btn">插画</button>
+            <button class="cat-btn">品牌设计</button>
+            <button class="cat-btn">动效设计</button>
+            <button class="cat-btn">3D设计</button>
+            <button class="cat-btn">摄影</button>
+        </div>
+    </section>
+
+    <section class="works">
+        <div class="works-grid">
+            <div class="work-card">
+                <div class="work-thumb" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                    <div class="work-overlay"><i class="fas fa-eye"></i></div>
+                </div>
+                <div class="work-content">
+                    <h3 class="work-title">金融APP界面设计</h3>
+                    <p class="work-desc">现代化的金融应用界面，简洁优雅</p>
+                    <div class="work-footer">
+                        <div class="work-author">
+                            <div class="author-avatar">李</div>
+                            <span class="author-name">李设计师</span>
+                        </div>
+                        <div class="work-likes"><i class="fas fa-heart"></i> 1.2k</div>
+                    </div>
+                </div>
+            </div>
+            <div class="work-card">
+                <div class="work-thumb" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                    <div class="work-overlay"><i class="fas fa-eye"></i></div>
+                </div>
+                <div class="work-content">
+                    <h3 class="work-title">品牌视觉设计</h3>
+                    <p class="work-desc">科技公司品牌全案设计</p>
+                    <div class="work-footer">
+                        <div class="work-author">
+                            <div class="author-avatar" style="background: linear-gradient(135deg, #f5576c, #f093fb);">王</div>
+                            <span class="author-name">王创意</span>
+                        </div>
+                        <div class="work-likes"><i class="fas fa-heart"></i> 856</div>
+                    </div>
+                </div>
+            </div>
+            <div class="work-card">
+                <div class="work-thumb" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+                    <div class="work-overlay"><i class="fas fa-eye"></i></div>
+                </div>
+                <div class="work-content">
+                    <h3 class="work-title">3D角色设计</h3>
+                    <p class="work-desc">可爱的3D卡通角色建模</p>
+                    <div class="work-footer">
+                        <div class="work-author">
+                            <div class="author-avatar" style="background: linear-gradient(135deg, #00f2fe, #4facfe);">张</div>
+                            <span class="author-name">张建模</span>
+                        </div>
+                        <div class="work-likes"><i class="fas fa-heart"></i> 2.3k</div>
+                    </div>
+                </div>
+            </div>
+            <div class="work-card">
+                <div class="work-thumb" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+                    <div class="work-overlay"><i class="fas fa-eye"></i></div>
+                </div>
+                <div class="work-content">
+                    <h3 class="work-title">电商APP设计</h3>
+                    <p class="work-desc">时尚购物应用界面</p>
+                    <div class="work-footer">
+                        <div class="work-author">
+                            <div class="author-avatar" style="background: linear-gradient(135deg, #fee140, #fa709a);">陈</div>
+                            <span class="author-name">陈UI</span>
+                        </div>
+                        <div class="work-likes"><i class="fas fa-heart"></i> 1.5k</div>
+                    </div>
+                </div>
+            </div>
+            <div class="work-card">
+                <div class="work-thumb" style="background: linear-gradient(135deg, #a8edea, #fed6e3);">
+                    <div class="work-overlay"><i class="fas fa-eye"></i></div>
+                </div>
+                <div class="work-content">
+                    <h3 class="work-title">插画设计</h3>
+                    <p class="work-desc">治愈系插画作品集</p>
+                    <div class="work-footer">
+                        <div class="work-author">
+                            <div class="author-avatar" style="background: linear-gradient(135deg, #fed6e3, #a8edea);">林</div>
+                            <span class="author-name">林插画</span>
+                        </div>
+                        <div class="work-likes"><i class="fas fa-heart"></i> 3.1k</div>
+                    </div>
+                </div>
+            </div>
+            <div class="work-card">
+                <div class="work-thumb" style="background: linear-gradient(135deg, #d299c2, #fef9d7);">
+                    <div class="work-overlay"><i class="fas fa-eye"></i></div>
+                </div>
+                <div class="work-content">
+                    <h3 class="work-title">动效设计</h3>
+                    <p class="work-desc">流畅的交互动效展示</p>
+                    <div class="work-footer">
+                        <div class="work-author">
+                            <div class="author-avatar" style="background: linear-gradient(135deg, #fef9d7, #d299c2);">周</div>
+                            <span class="author-name">周动效</span>
+                        </div>
+                        <div class="work-likes"><i class="fas fa-heart"></i> 987</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="features-inner">
+            <h2 class="section-title">为什么选择创意工坊？</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon coral"><i class="fas fa-globe"></i></div>
+                    <h3 class="feature-title">全球设计师</h3>
+                    <p class="feature-desc">汇聚来自世界各地的优秀设计师</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon mint"><i class="fas fa-lightbulb"></i></div>
+                    <h3 class="feature-title">灵感无限</h3>
+                    <p class="feature-desc">海量优质作品激发你的创意灵感</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon purple"><i class="fas fa-briefcase"></i></div>
+                    <h3 class="feature-title">职业机会</h3>
+                    <p class="feature-desc">连接设计师与企业，创造更多机会</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>准备好展示你的创意了吗？</h2>
+        <p>加入我们，让世界看到你的作品</p>
+        <button class="btn btn-white"><i class="fas fa-rocket"></i> 立即加入</button>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 700;">
+                    <i class="fas fa-palette"></i> 创意工坊
+                </div>
+                <p>发现创意的力量</p>
+            </div>
+            <div class="footer-col">
+                <h4>发现</h4>
+                <ul>
+                    <li><a href="#">热门作品</a></li>
+                    <li><a href="#">设计师</a></li>
+                    <li><a href="#">灵感</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>资源</h4>
+                <ul>
+                    <li><a href="#">设计教程</a></li>
+                    <li><a href="#">素材下载</a></li>
+                    <li><a href="#">设计工具</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>关于</h4>
+                <ul>
+                    <li><a href="#">关于我们</a></li>
+                    <li><a href="#">联系我们</a></li>
+                    <li><a href="#">加入我们</a></li>
+                </ul>
+            </div>
+        </div>
+        <div style="text-align: center; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 20px;">
+            <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Copyright © 逍遥安全实验室团队. All Rights Reserved.</p>
+            <p style="color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-top: 8px;">合作微信：XY5431008</p>
+        </div>
+    </footer>
+    
+    <script>
+        async function loadWorks() {
+            try {
+                const res = await fetch('/api/articles');
+                const data = await res.json();
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    const container = document.querySelector('.works-grid');
+                    if (container) {
+                        container.innerHTML = '';
+                        
+                        data.data.slice(0, 6).forEach(article => {
+                            const card = document.createElement('div');
+                            card.className = 'work-card';
+                            card.style.cursor = 'pointer';
+                            card.onclick = () => window.location.href = '/article/' + article.slug;
+                            
+                            card.innerHTML = `
+                                <div class="work-image" style="background: linear-gradient(135deg, #ff6b6b, #ee5a24);">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                <div class="work-info">
+                                    <h3>${article.title}</h3>
+                                    <p>${article.category}</p>
+                                </div>
+                            `;
+                            
+                            container.appendChild(card);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+            }
+        }
+        
+        loadWorks();
+    </script>
+</body>
+</html>

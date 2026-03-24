@@ -1,0 +1,40 @@
+{
+  "name": "xiaoyao-security-lab",
+  "version": "2.0.0",
+  "description": "逍遥安全实验室博客系统 - 支持一键部署",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "deploy": "docker-compose up -d --build",
+    "stop": "docker-compose down"
+  },
+  "keywords": [
+    "blog",
+    "security",
+    "express",
+    "mongodb",
+    "docker"
+  ],
+  "author": "逍遥安全实验室团队",
+  "license": "MIT",
+  "copyright": "Copyright © 逍遥安全实验室团队. All Rights Reserved.",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.5.1",
+    "express-validator": "^7.3.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.0.0",
+    "multer": "^2.1.1",
+    "nodemailer": "^8.0.3",
+    "qrcode": "^1.5.3",
+    "slugify": "^1.6.6",
+    "speakeasy": "^2.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

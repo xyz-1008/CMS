@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>后台管理 - 逍遥安全实验室</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-bg: #0a0a0f;
+            --secondary-bg: #12121a;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--primary-bg); color: var(--text-primary); min-height: 100vh; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 30px 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent), #8b5cf6); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; }
+        .logo-text { font-size: 1.3rem; font-weight: 700; color: var(--text-primary); }
+        .nav-links { display: flex; gap: 25px; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; transition: color 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .user-menu { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #8b5cf6); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: var(--secondary-bg); border: 1px solid var(--border); border-radius: 12px; padding: 25px; text-align: center; }
+        .stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); }
+        .stat-label { color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px; }
+        .section { background: var(--secondary-bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 30px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid var(--border); }
+        .section-title { font-size: 1.1rem; font-weight: 500; }
+        .btn { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { box-shadow: 0 0 20px var(--accent-glow); }
+        .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); }
+        .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+        .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px 20px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-secondary); font-weight: 500; font-size: 0.85rem; }
+        tr:hover { background: rgba(99, 102, 241, 0.05); }
+        .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; }
+        .status-published { background: rgba(34, 197, 94, 0.1); color: var(--success); }
+        .status-draft { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .action-btns { display: flex; gap: 8px; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--secondary-bg); border-radius: 16px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; border: 1px solid var(--border); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; border-bottom: 1px solid var(--border); }
+        .modal-close { background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; }
+        .modal-body { padding: 25px; }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 20px 25px; border-top: 1px solid var(--border); }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 0.9rem; }
+        .form-input { width: 100%; padding: 12px 15px; background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 8px; color: var(--text-primary); font-size: 0.95rem; }
+        .form-input:focus { outline: none; border-color: var(--accent); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .tag { padding: 4px 10px; background: rgba(99, 102, 241, 0.1); border-radius: 4px; font-size: 0.8rem; color: var(--accent); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <a href="/" class="logo">
+                <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+                <span class="logo-text">逍遥安全实验室</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#" class="active" onclick="showSection('articles')">文章</a>
+                <a href="#" onclick="showSection('profile')">个人资料</a>
+                <a href="#" onclick="showSection('settings')">设置</a>
+            </nav>
+            <div class="user-menu">
+                <span id="userName" style="color: var(--text-secondary);"></span>
+                <div class="avatar" onclick="logout()" title="退出登录"><i class="fas fa-sign-out-alt"></i></div>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-articles">0</div>
+                <div class="stat-label">文章数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-views">0</div>
+                <div class="stat-label">总阅读</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-likes">0</div>
+                <div class="stat-label">获赞数</div>
+            </div>
+        </div>
+
+        <div class="section" id="section-articles">
+            <div class="section-header">
+                <h3 class="section-title">我的文章</h3>
+                <button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> 写文章</button>
+            </div>
+            <table>
+                <thead><tr><th>标题</th><th>分类</th><th>状态</th><th>阅读</th><th>日期</th><th>操作</th></tr></thead>
+                <tbody id="articlesTable"></tbody>
+            </table>
+        </div>
+
+        <div class="section" id="section-profile" style="display: none;">
+            <div class="section-header"><h3 class="section-title">个人资料</h3></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">头像</label>
+                    <div class="avatar" style="width: 80px; height: 80px; font-size: 2rem;"><i class="fas fa-user"></i></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">昵称</label>
+                    <input type="text" class="form-input" id="profileName" placeholder="你的昵称">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">个人简介</label>
+                    <textarea class="form-input" id="profileBio" rows="3" placeholder="介绍一下自己..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">社交链接</label>
+                    <div class="form-row">
+                        <input type="text" class="form-input" placeholder="GitHub">
+                        <input type="text" class="form-input" placeholder="Twitter">
+                    </div>
+                </div>
+                <button class="btn btn-primary"><i class="fas fa-save"></i> 保存</button>
+            </div>
+        </div>
+
+        <div class="section" id="section-settings" style="display: none;">
+            <div class="section-header"><h3 class="section-title">博客设置</h3></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">博客标题</label>
+                    <input type="text" class="form-input" value="我的开发笔记">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">博客描述</label>
+                    <textarea class="form-input" rows="2">分享技术与生活的点滴</textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">每页文章数</label>
+                        <select class="form-input"><option>5</option><option selected>10</option><option>20</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">评论系统</label>
+                        <select class="form-input"><option>开启</option><option>关闭</option></select>
+                    </div>
+                </div>
+                <button class="btn btn-primary"><i class="fas fa-save"></i> 保存设置</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="articleModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>写文章</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <input type="text" class="form-input" id="articleTitle" placeholder="文章标题" style="font-size: 1.2rem;">
+                </div>
+                <div class="form-group">
+                    <textarea class="form-input" id="articleContent" rows="12" placeholder="开始写作..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">分类</label>
+                        <select class="form-input" id="articleCategory">
+                            <option>技术</option><option>生活</option><option>随笔</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">状态</label>
+                        <select class="form-input" id="articleStatus">
+                            <option value="draft">草稿</option>
+                            <option value="published">发布</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveArticle()"><i class="fas fa-paper-plane"></i> 发布</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+    <script>
+        let token = localStorage.getItem('token');
+        let currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+        let easyMDE = null;
+
+        if (!token) window.location.href = '/login';
+
+        document.getElementById('userName').textContent = currentUser?.username || '用户';
+
+        async function api(url, options = {}) {
+            options.headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}`, ...options.headers };
+            return (await fetch(url, options)).json();
+        }
+
+        async function loadArticles() {
+            const data = await api('/api/articles');
+            if (data.success) {
+                document.getElementById('stat-articles').textContent = data.data.length;
+                document.getElementById('articlesTable').innerHTML = data.data.map(a => `
+                    <tr>
+                        <td>${a.title}</td>
+                        <td><span class="tag">${a.category}</span></td>
+                        <td><span class="status-badge status-${a.status}">${a.status === 'published' ? '已发布' : '草稿'}</span></td>
+                        <td>${a.views || 0}</td>
+                        <td>${new Date(a.createdAt).toLocaleDateString()}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn btn-secondary btn-sm" onclick="editArticle('${a._id}')"><i class="fas fa-edit"></i></button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteArticle('${a._id}')"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function showSection(name) {
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+            document.getElementById('section-' + name).style.display = 'block';
+        }
+
+        function openModal() {
+            document.getElementById('articleModal').classList.add('active');
+            if (!easyMDE) {
+                easyMDE = new EasyMDE({ element: document.getElementById('articleContent'), spellChecker: false });
+            }
+        }
+
+        function closeModal() { document.getElementById('articleModal').classList.remove('active'); }
+
+        async function saveArticle() {
+            const body = {
+                title: document.getElementById('articleTitle').value,
+                content: easyMDE ? easyMDE.value() : document.getElementById('articleContent').value,
+                category: document.getElementById('articleCategory').value,
+                status: document.getElementById('articleStatus').value
+            };
+            const data = await api('/api/articles', { method: 'POST', body: JSON.stringify(body) });
+            if (data.success) { closeModal(); loadArticles(); }
+        }
+
+        async function deleteArticle(id) {
+            if (!confirm('确定删除？')) return;
+            await api('/api/articles/' + id, { method: 'DELETE' });
+            loadArticles();
+        }
+
+        function logout() { localStorage.clear(); window.location.href = '/login'; }
+
+        loadArticles();
+    </script>
+    
+    <footer style="text-align: center; padding: 20px; border-top: 1px solid var(--border); margin-top: 40px; color: var(--text-secondary); font-size: 0.85rem;">
+        Copyright © 逍遥安全实验室团队. All Rights Reserved.
+    </footer>
+</body>
+</html>

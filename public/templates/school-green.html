@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧学堂 - 在线教育平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #f0fdf4;
+            --accent: #f59e0b;
+            --bg-white: #ffffff;
+            --text-dark: #064e3b;
+            --text-gray: #6b7280;
+            --border: #e5e7eb;
+        }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--secondary); line-height: 1.6; }
+        
+        .navbar { background: var(--bg-white); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .navbar-inner { max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 30px; height: 75px; }
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-icon { width: 45px; height: 45px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.3rem; }
+        .logo-text { font-size: 1.4rem; font-weight: 800; color: var(--text-dark); }
+        .nav-links { display: flex; gap: 35px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--text-gray); font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--primary); }
+        .btn { padding: 12px 28px; border-radius: 10px; font-weight: 600; text-decoration: none; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .btn-accent { background: linear-gradient(135deg, var(--accent), #fbbf24); color: white; }
+        
+        .hero { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); padding: 80px 30px; color: white; position: relative; overflow: hidden; }
+        .hero::before { content: ''; position: absolute; width: 400px; height: 400px; background: rgba(255,255,255,0.1); border-radius: 50%; top: -100px; right: -100px; }
+        .hero-inner { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .hero h1 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; }
+        .hero p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 35px; }
+        .hero-buttons { display: flex; gap: 15px; }
+        .hero-stats { display: flex; gap: 40px; margin-top: 50px; }
+        .hero-stat .value { font-size: 2rem; font-weight: 800; }
+        .hero-stat .label { opacity: 0.8; }
+        .hero-image { position: relative; }
+        .video-preview { background: rgba(255,255,255,0.1); border-radius: 20px; padding: 30px; backdrop-filter: blur(10px); }
+        .video-thumb { width: 100%; height: 200px; background: rgba(0,0,0,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+        .play-btn { width: 70px; height: 70px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; }
+        .video-info { display: flex; justify-content: space-between; color: rgba(255,255,255,0.8); font-size: 0.9rem; }
+        
+        .categories { padding: 60px 30px; background: var(--bg-white); }
+        .section-inner { max-width: 1300px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 50px; }
+        .section-title { font-size: 2rem; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+        .section-subtitle { color: var(--text-gray); }
+        .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .cat-card { background: var(--secondary); border-radius: 16px; padding: 30px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .cat-card:hover { background: var(--primary); color: white; }
+        .cat-card:hover .cat-icon { background: rgba(255,255,255,0.2); color: white; }
+        .cat-card:hover .cat-count { color: rgba(255,255,255,0.8); }
+        .cat-icon { width: 60px; height: 60px; background: rgba(16, 185, 129, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; font-size: 1.5rem; color: var(--primary); }
+        .cat-title { font-weight: 700; margin-bottom: 5px; }
+        .cat-count { color: var(--text-gray); font-size: 0.9rem; }
+        
+        .courses { padding: 80px 30px; }
+        .courses-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+        .course-card { background: var(--bg-white); border-radius: 16px; overflow: hidden; transition: all 0.3s; }
+        .course-card:hover { transform: translateY(-8px); box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .course-thumb { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: white; }
+        .course-content { padding: 20px; }
+        .course-category { display: inline-block; padding: 4px 12px; background: rgba(16, 185, 129, 0.1); color: var(--primary); border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 10px; }
+        .course-title { font-weight: 600; margin-bottom: 10px; color: var(--text-dark); }
+        .course-meta { display: flex; justify-content: space-between; color: var(--text-gray); font-size: 0.85rem; margin-bottom: 15px; }
+        .course-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid var(--border); }
+        .instructor { display: flex; align-items: center; gap: 10px; }
+        .instructor-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; }
+        .price { font-weight: 700; color: var(--accent); }
+        .price.free { color: var(--primary); }
+        
+        .features { padding: 80px 30px; background: var(--bg-white); }
+        .features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+        .feature-item { text-align: center; padding: 30px; }
+        .feature-icon { width: 70px; height: 70px; background: rgba(16, 185, 129, 0.1); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 1.8rem; color: var(--primary); }
+        .feature-title { font-weight: 700; margin-bottom: 10px; color: var(--text-dark); }
+        .feature-desc { color: var(--text-gray); font-size: 0.9rem; }
+        
+        .teachers { padding: 80px 30px; }
+        .teachers-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; }
+        .teacher-card { background: var(--bg-white); border-radius: 16px; padding: 30px; text-align: center; }
+        .teacher-avatar { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 2.5rem; color: white; }
+        .teacher-name { font-weight: 700; margin-bottom: 5px; color: var(--text-dark); }
+        .teacher-title { color: var(--text-gray); font-size: 0.9rem; margin-bottom: 15px; }
+        .teacher-stats { display: flex; justify-content: center; gap: 20px; color: var(--text-gray); font-size: 0.85rem; }
+        
+        .cta { padding: 80px 30px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); text-align: center; color: white; }
+        .cta h2 { font-size: 2.2rem; margin-bottom: 15px; }
+        .cta p { font-size: 1.1rem; opacity: 0.9; margin-bottom: 30px; }
+        
+        footer { background: var(--text-dark); color: white; padding: 60px 30px; }
+        .footer-inner { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+        .footer-brand p { color: rgba(255,255,255,0.7); margin-top: 15px; }
+        .footer-col h4 { margin-bottom: 20px; }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 12px; }
+        .footer-col a { color: rgba(255,255,255,0.7); text-decoration: none; }
+        .footer-col a:hover { color: white; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+                <span class="logo-text">智慧学堂</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#">全部课程</a></li>
+                <li><a href="#">学习路径</a></li>
+                <li><a href="#">直播课堂</a></li>
+                <li><a href="#">VIP会员</a></li>
+            </ul>
+            <div style="display: flex; gap: 15px;">
+                <a href="#" class="btn" style="background: none; color: var(--text-dark);">登录</a>
+                <a href="#" class="btn btn-primary">免费注册</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-content">
+                <h1>学习，让未来更美好</h1>
+                <p>汇聚优质教育资源，提供专业的在线课程，让每个人都能享受高质量的教育服务</p>
+                <div class="hero-buttons">
+                    <a href="#" class="btn btn-accent">开始学习</a>
+                    <a href="#" class="btn" style="background: rgba(255,255,255,0.2); color: white;">了解更多</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="value">1000+</div>
+                        <div class="label">精品课程</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="value">50万+</div>
+                        <div class="label">学员数量</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="value">99%</div>
+                        <div class="label">好评率</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="video-preview">
+                    <div class="video-thumb">
+                        <div class="play-btn"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-info">
+                        <span><i class="fas fa-play-circle"></i> 免费试听</span>
+                        <span>10分钟体验课</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="categories">
+        <div class="section-inner">
+            <div class="section-header">
+                <h2 class="section-title">课程分类</h2>
+                <p class="section-subtitle">覆盖多个热门领域</p>
+            </div>
+            <div class="cat-grid">
+                <div class="cat-card">
+                    <div class="cat-icon"><i class="fas fa-code"></i></div>
+                    <div class="cat-title">编程开发</div>
+                    <div class="cat-count">128门课程</div>
+                </div>
+                <div class="cat-card">
+                    <div class="cat-icon"><i class="fas fa-paint-brush"></i></div>
+                    <div class="cat-title">设计创意</div>
+                    <div class="cat-count">86门课程</div>
+                </div>
+                <div class="cat-card">
+                    <div class="cat-icon"><i class="fas fa-chart-bar"></i></div>
+                    <div class="cat-title">商业管理</div>
+                    <div class="cat-count">65门课程</div>
+                </div>
+                <div class="cat-card">
+                    <div class="cat-icon"><i class="fas fa-language"></i></div>
+                    <div class="cat-title">语言学习</div>
+                    <div class="cat-count">92门课程</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="courses">
+        <div class="section-inner">
+            <div class="section-header">
+                <h2 class="section-title">热门课程</h2>
+            </div>
+            <div class="courses-grid">
+                <div class="course-card">
+                    <div class="course-thumb" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fab fa-python"></i></div>
+                    <div class="course-content">
+                        <span class="course-category">编程开发</span>
+                        <h4 class="course-title">Python 零基础入门</h4>
+                        <div class="course-meta">
+                            <span><i class="fas fa-clock"></i> 36课时</span>
+                            <span><i class="fas fa-user"></i> 2.3k</span>
+                        </div>
+                        <div class="course-footer">
+                            <div class="instructor">
+                                <div class="instructor-avatar">李</div>
+                                <span>李老师</span>
+                            </div>
+                            <span class="price free">免费</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-thumb" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);"><i class="fab fa-react"></i></div>
+                    <div class="course-content">
+                        <span class="course-category">前端开发</span>
+                        <h4 class="course-title">React 全栈开发实战</h4>
+                        <div class="course-meta">
+                            <span><i class="fas fa-clock"></i> 48课时</span>
+                            <span><i class="fas fa-user"></i> 1.8k</span>
+                        </div>
+                        <div class="course-footer">
+                            <div class="instructor">
+                                <div class="instructor-avatar">王</div>
+                                <span>王老师</span>
+                            </div>
+                            <span class="price">¥199</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-thumb" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fas fa-brain"></i></div>
+                    <div class="course-content">
+                        <span class="course-category">人工智能</span>
+                        <h4 class="course-title">机器学习入门到精通</h4>
+                        <div class="course-meta">
+                            <span><i class="fas fa-clock"></i> 60课时</span>
+                            <span><i class="fas fa-user"></i> 1.2k</span>
+                        </div>
+                        <div class="course-footer">
+                            <div class="instructor">
+                                <div class="instructor-avatar">张</div>
+                                <span>张老师</span>
+                            </div>
+                            <span class="price">¥299</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="course-card">
+                    <div class="course-thumb" style="background: linear-gradient(135deg, #ec4899, #be185d);"><i class="fas fa-palette"></i></div>
+                    <div class="course-content">
+                        <span class="course-category">UI设计</span>
+                        <h4 class="course-title">UI设计从入门到精通</h4>
+                        <div class="course-meta">
+                            <span><i class="fas fa-clock"></i> 42课时</span>
+                            <span><i class="fas fa-user"></i> 980</span>
+                        </div>
+                        <div class="course-footer">
+                            <div class="instructor">
+                                <div class="instructor-avatar">陈</div>
+                                <span>陈老师</span>
+                            </div>
+                            <span class="price">¥159</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="section-inner">
+            <div class="section-header">
+                <h2 class="section-title">为什么选择我们</h2>
+            </div>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <h4 class="feature-title">名师授课</h4>
+                    <p class="feature-desc">行业专家亲自授课</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-certificate"></i></div>
+                    <h4 class="feature-title">认证证书</h4>
+                    <p class="feature-desc">完成学习获得证书</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-users"></i></div>
+                    <h4 class="feature-title">学习社群</h4>
+                    <p class="feature-desc">加入学习社群交流</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                    <h4 class="feature-title">答疑服务</h4>
+                    <p class="feature-desc">专业助教在线答疑</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="teachers">
+        <div class="section-inner">
+            <div class="section-header">
+                <h2 class="section-title">明星讲师</h2>
+            </div>
+            <div class="teachers-grid">
+                <div class="teacher-card">
+                    <div class="teacher-avatar"><i class="fas fa-user"></i></div>
+                    <h4 class="teacher-name">李明</h4>
+                    <p class="teacher-title">资深Python开发工程师</p>
+                    <div class="teacher-stats">
+                        <span><i class="fas fa-book"></i> 12门课</span>
+                        <span><i class="fas fa-user"></i> 5.2k学员</span>
+                    </div>
+                </div>
+                <div class="teacher-card">
+                    <div class="teacher-avatar"><i class="fas fa-user"></i></div>
+                    <h4 class="teacher-name">王芳</h4>
+                    <p class="teacher-title">前端架构师</p>
+                    <div class="teacher-stats">
+                        <span><i class="fas fa-book"></i> 8门课</span>
+                        <span><i class="fas fa-user"></i> 3.8k学员</span>
+                    </div>
+                </div>
+                <div class="teacher-card">
+                    <div class="teacher-avatar"><i class="fas fa-user"></i></div>
+                    <h4 class="teacher-name">张伟</h4>
+                    <p class="teacher-title">AI算法专家</p>
+                    <div class="teacher-stats">
+                        <span><i class="fas fa-book"></i> 6门课</span>
+                        <span><i class="fas fa-user"></i> 2.5k学员</span>
+                    </div>
+                </div>
+                <div class="teacher-card">
+                    <div class="teacher-avatar"><i class="fas fa-user"></i></div>
+                    <h4 class="teacher-name">陈静</h4>
+                    <p class="teacher-title">UI设计总监</p>
+                    <div class="teacher-stats">
+                        <span><i class="fas fa-book"></i> 10门课</span>
+                        <span><i class="fas fa-user"></i> 4.1k学员</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <div class="section-inner">
+            <h2>开启你的学习之旅</h2>
+            <p>立即注册，获取免费试听课程</p>
+            <a href="#" class="btn btn-accent" style="font-size: 1.1rem; padding: 15px 40px;">免费注册</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 700;">
+                    <i class="fas fa-leaf"></i> 智慧学堂
+                </div>
+                <p>让学习更简单</p>
+            </div>
+            <div class="footer-col">
+                <h4>课程分类</h4>
+                <ul>
+                    <li><a href="#">编程开发</a></li>
+                    <li><a href="#">设计创意</a></li>
+                    <li><a href="#">商业管理</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>学习服务</h4>
+                <ul>
+                    <li><a href="#">VIP会员</a></li>
+                    <li><a href="#">企业培训</a></li>
+                    <li><a href="#">帮助中心</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>联系我们</h4>
+                <ul>
+                    <li><a href="#">400-888-8888</a></li>
+                    <li><a href="#">service@zhihuixuetang.com</a></li>
+                </ul>
+            </div>
+        </div>
+        <div style="text-align: center; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 20px;">
+            <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem;">Copyright © 逍遥安全实验室团队. All Rights Reserved.</p>
+            <p style="color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-top: 8px;">合作微信：XY5431008</p>
+        </div>
+    </footer>
+    
+    <script>
+        async function loadCourses() {
+            try {
+                const res = await fetch('/api/courses');
+                const data = await res.json();
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    const container = document.querySelector('.courses-grid');
+                    if (container) {
+                        container.innerHTML = '';
+                        
+                        data.data.slice(0, 6).forEach(course => {
+                            const card = document.createElement('div');
+                            card.className = 'course-card';
+                            card.innerHTML = `
+                                <div class="course-icon"><i class="fas fa-play-circle"></i></div>
+                                <h3>${course.title}</h3>
+                                <p>${course.description || '精彩课程内容'}</p>
+                                <div class="course-meta">
+                                    <span><i class="fas fa-user"></i> ${course.students || 0} 学员</span>
+                                </div>
+                            `;
+                            container.appendChild(card);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+            }
+        }
+        
+        loadCourses();
+    </script>
+</body>
+</html>

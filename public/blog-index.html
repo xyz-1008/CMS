@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>逍遥安全实验室 - 科技博客</title>
+    <meta name="description" content="逍遥安全实验室 - 分享网络安全、渗透测试、前端开发与技术趋势的思考与见解">
+    <meta name="keywords" content="网络安全,渗透测试,安全研究,前端开发,JavaScript,编程">
+    <meta name="author" content="逍遥安全实验室团队">
+    <link rel="canonical" href="/">
+    
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="逍遥安全实验室 - 科技博客">
+    <meta property="og:description" content="逍遥安全实验室 - 分享网络安全、渗透测试、前端开发与技术趋势的思考与见解">
+    <meta property="og:url" content="/">
+    <meta property="og:site_name" content="逍遥安全实验室">
+    <meta property="og:locale" content="zh_CN">
+    
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="逍遥安全实验室 - 科技博客">
+    <meta name="twitter:description" content="逍遥安全实验室 - 分享网络安全、渗透测试、前端开发与技术趋势的思考与见解">
+    
+    <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --accent-color: #0f3460;
+            --highlight-color: #00d9ff;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --card-bg: rgba(22, 33, 62, 0.6);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 217, 255, 0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--highlight-color);
+            text-decoration: none;
+            letter-spacing: 2px;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--highlight-color);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--highlight-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .search-icon {
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .search-icon:hover {
+            color: var(--highlight-color);
+        }
+
+        .search-container {
+            position: relative;
+            display: none;
+        }
+
+        .search-container.active {
+            display: block;
+        }
+
+        .search-box {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 600px;
+            background: rgba(26, 26, 46, 0.98);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--highlight-color);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        .search-btn {
+            padding: 12px 25px;
+            background: var(--highlight-color);
+            color: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.4);
+        }
+
+        .search-results {
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .search-result-item {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            background: rgba(0, 217, 255, 0.05);
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+
+        .search-result-item:hover {
+            background: rgba(0, 217, 255, 0.1);
+            border-color: rgba(0, 217, 255, 0.3);
+        }
+
+        .search-result-item h4 {
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .search-result-item p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .search-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+            display: none;
+        }
+
+        .search-overlay.active {
+            display: block;
+        }
+
+        .theme-toggle {
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .theme-toggle:hover {
+            color: var(--highlight-color);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        main {
+            padding-top: 80px;
+        }
+
+        .hero {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 1;
+            padding: 40px 20px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .hero h1 span {
+            color: var(--highlight-color);
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.6);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 40px;
+            letter-spacing: 1px;
+        }
+
+        .hero-illustration {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 40px auto 0;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .circle:nth-child(1) {
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .circle:nth-child(2) {
+            width: 80%;
+            height: 80%;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0.5s;
+        }
+
+        .circle:nth-child(3) {
+            width: 60%;
+            height: 60%;
+            top: 20%;
+            left: 20%;
+            animation-delay: 1s;
+        }
+
+        .circle:nth-child(4) {
+            width: 40%;
+            height: 40%;
+            top: 30%;
+            left: 30%;
+            animation-delay: 1.5s;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .tech-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: var(--highlight-color);
+            text-shadow: 0 0 40px rgba(0, 217, 255, 0.8);
+        }
+
+        .orbit {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: rotate 20s linear infinite;
+        }
+
+        .orbit-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--highlight-color);
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--highlight-color);
+        }
+
+        .orbit-dot:nth-child(1) { top: 0; left: 50%; }
+        .orbit-dot:nth-child(2) { bottom: 0; left: 50%; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.02); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+
+        .glow-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--highlight-color), transparent);
+            animation: glow-move 8s ease-in-out infinite;
+        }
+
+        .glow-line:nth-child(1) { top: 20%; width: 60%; left: 20%; animation-delay: 0s; }
+        .glow-line:nth-child(2) { top: 40%; width: 40%; left: 60%; animation-delay: 2s; }
+        .glow-line:nth-child(3) { top: 60%; width: 50%; left: 10%; animation-delay: 4s; }
+        .glow-line:nth-child(4) { top: 80%; width: 30%; left: 70%; animation-delay: 6s; }
+
+        @keyframes glow-move {
+            0%, 100% { opacity: 0; transform: translateX(-20px); }
+            50% { opacity: 0.5; transform: translateX(20px); }
+        }
+
+        .articles-section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 2px;
+            background: var(--highlight-color);
+            box-shadow: 0 0 10px var(--highlight-color);
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .article-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--highlight-color), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 217, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(0, 217, 255, 0.1);
+        }
+
+        .article-card:hover::before {
+            opacity: 1;
+        }
+
+        .article-card h3 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .article-card:hover h3 {
+            color: var(--highlight-color);
+        }
+
+        .article-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .article-date {
+            color: var(--text-secondary);
+        }
+
+        .article-tags {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tag {
+            background: rgba(0, 217, 255, 0.1);
+            color: var(--highlight-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        footer {
+            background: rgba(15, 52, 96, 0.3);
+            padding: 40px 0;
+            border-top: 1px solid rgba(0, 217, 255, 0.1);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-links a {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--highlight-color);
+            transform: translateY(-3px);
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--highlight-color);
+            color: var(--primary-color);
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 999;
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.5);
+        }
+
+        .font-size-control {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(26, 26, 46, 0.95);
+            padding: 10px 15px;
+            border-radius: 30px;
+            border: 1px solid rgba(0, 217, 255, 0.1);
+            z-index: 999;
+        }
+
+        .font-size-control span {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .font-btn {
+            padding: 5px 12px;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .font-btn:hover,
+        .font-btn.active {
+            background: var(--highlight-color);
+            color: var(--primary-color);
+            border-color: var(--highlight-color);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(26, 26, 46, 0.98);
+                flex-direction: column;
+                padding: 20px;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .hero-illustration {
+                width: 200px;
+                height: 200px;
+            }
+
+            .tech-icon {
+                font-size: 2.5rem;
+            }
+
+            .articles-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="container">
+            <a href="/" class="logo"><i class="fas fa-shield-alt"></i> 逍遥安全实验室</a>
+            <ul class="nav-links">
+                <li><a href="/">首页</a></li>
+                <li><a href="/about">关于</a></li>
+            </ul>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <i class="fas fa-sun theme-toggle" id="themeToggle" title="切换主题"></i>
+                <i class="fas fa-search search-icon" id="searchIcon"></i>
+                <i class="fas fa-bars menu-toggle"></i>
+            </div>
+        </nav>
+    </header>
+
+    <div class="search-overlay" id="searchOverlay"></div>
+    <div class="search-container" id="searchContainer">
+        <div class="search-box">
+            <div class="search-input-wrapper">
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索文章...">
+                <button class="search-btn" id="searchBtn">搜索</button>
+            </div>
+            <div class="search-results" id="searchResults"></div>
+        </div>
+    </div>
+
+    <main>
+        <section class="hero">
+            <div class="grid-bg"></div>
+            <div class="glow-line"></div>
+            <div class="glow-line"></div>
+            <div class="glow-line"></div>
+            <div class="glow-line"></div>
+            <div class="hero-content">
+                <h1>探索 <span>未来科技</span></h1>
+                <p>在这里，我分享关于人工智能、前端开发与技术趋势的思考与见解。让我们一起在代码的世界中探索无限可能。</p>
+                <div class="hero-illustration">
+                    <div class="circle"></div>
+                    <div class="circle"></div>
+                    <div class="circle"></div>
+                    <div class="circle"></div>
+                    <div class="orbit">
+                        <div class="orbit-dot"></div>
+                        <div class="orbit-dot"></div>
+                    </div>
+                    <i class="fas fa-microchip tech-icon"></i>
+                </div>
+            </div>
+        </section>
+
+        <section class="articles-section">
+            <div class="container">
+                <div class="section-title">
+                    <h2>最新文章</h2>
+                </div>
+                <div class="articles-grid" id="articlesGrid">
+                </div>
+                <div style="text-align: center; margin-top: 40px;">
+                    <button class="btn btn-secondary" id="loadMoreBtn" style="display: none;">加载更多</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p class="copyright">&copy; 2026 逍遥安全实验室团队. All Rights Reserved.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-weixin"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <button class="back-to-top" id="backToTop" title="返回顶部">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <div class="font-size-control">
+        <span>字体大小</span>
+        <button class="font-btn" data-size="small">小</button>
+        <button class="font-btn active" data-size="medium">中</button>
+        <button class="font-btn" data-size="large">大</button>
+    </div>
+
+    <script>
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+
+        const searchIcon = document.getElementById('searchIcon');
+        const searchContainer = document.getElementById('searchContainer');
+        const searchOverlay = document.getElementById('searchOverlay');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchResults = document.getElementById('searchResults');
+
+        searchIcon.addEventListener('click', function() {
+            searchContainer.classList.add('active');
+            searchOverlay.classList.add('active');
+            searchInput.focus();
+        });
+
+        searchOverlay.addEventListener('click', function() {
+            searchContainer.classList.remove('active');
+            searchOverlay.classList.remove('active');
+        });
+
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) {
+                searchResults.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">请输入搜索关键词</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/articles?search=${encodeURIComponent(query)}`);
+                const data = await response.json();
+
+                if (data.success && data.data.length > 0) {
+                    searchResults.innerHTML = data.data.map(article => `
+                        <a href="/article/${article.slug}" class="search-result-item">
+                            <h4>${article.title}</h4>
+                            <p>${article.excerpt || ''}</p>
+                        </a>
+                    `).join('');
+                } else {
+                    searchResults.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">未找到相关文章</p>';
+                }
+            } catch (error) {
+                searchResults.innerHTML = '<p style="color: var(--text-secondary); text-align: center;">搜索出错，请稍后重试</p>';
+            }
+        }
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        const themeToggle = document.getElementById('themeToggle');
+        const root = document.documentElement;
+
+        function setTheme(theme) {
+            if (theme === 'light') {
+                root.style.setProperty('--primary-color', '#f5f5f5');
+                root.style.setProperty('--secondary-color', '#ffffff');
+                root.style.setProperty('--text-primary', '#1a1a2e');
+                root.style.setProperty('--text-secondary', '#666666');
+                root.style.setProperty('--card-bg', 'rgba(255, 255, 255, 0.8)');
+                themeToggle.classList.remove('fa-sun');
+                themeToggle.classList.add('fa-moon');
+            } else {
+                root.style.setProperty('--primary-color', '#1a1a2e');
+                root.style.setProperty('--secondary-color', '#16213e');
+                root.style.setProperty('--text-primary', '#ffffff');
+                root.style.setProperty('--text-secondary', '#a0a0a0');
+                root.style.setProperty('--card-bg', 'rgba(22, 33, 62, 0.6)');
+                themeToggle.classList.remove('fa-moon');
+                themeToggle.classList.add('fa-sun');
+            }
+            localStorage.setItem('theme', theme);
+        }
+
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = localStorage.getItem('theme') || 'dark';
+            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+
+        let currentPage = 1;
+        const limit = 6;
+        let isLoading = false;
+
+        async function loadArticles(page = 1) {
+            if (isLoading) return;
+            isLoading = true;
+
+            try {
+                const res = await fetch(`/api/articles?page=${page}&limit=${limit}`);
+                const data = await res.json();
+
+                if (data.success) {
+                    renderArticles(data.data, page === 1);
+                    currentPage = page;
+
+                    const loadMoreBtn = document.getElementById('loadMoreBtn');
+                    if (data.pagination.page < data.pagination.pages) {
+                        loadMoreBtn.style.display = 'inline-block';
+                    } else {
+                        loadMoreBtn.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('加载文章失败:', error);
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function renderArticles(articles, clear = false) {
+            const grid = document.getElementById('articlesGrid');
+            
+            if (clear) {
+                grid.innerHTML = '';
+            }
+
+            articles.forEach(article => {
+                const card = document.createElement('a');
+                card.href = `/article/${article.slug}`;
+                card.className = 'article-card';
+                card.style.textDecoration = 'none';
+                
+                const date = new Date(article.createdAt).toLocaleDateString('zh-CN');
+                
+                card.innerHTML = `
+                    <h3>${article.title}</h3>
+                    <p>${article.excerpt || ''}</p>
+                    <div class="article-meta">
+                        <span class="article-date"><i class="far fa-calendar-alt"></i> ${date}</span>
+                        <div class="article-tags">
+                            <span class="tag">${article.category}</span>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById('loadMoreBtn').addEventListener('click', function() {
+            loadArticles(currentPage + 1);
+        });
+
+        loadArticles();
+
+        const backToTop = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+
+        backToTop.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        const fontBtns = document.querySelectorAll('.font-btn');
+        const fontSizes = { small: '14px', medium: '16px', large: '18px' };
+
+        fontBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                fontBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.body.style.fontSize = fontSizes[this.dataset.size];
+                localStorage.setItem('fontSize', this.dataset.size);
+            });
+        });
+
+        const savedFontSize = localStorage.getItem('fontSize') || 'medium';
+        document.querySelector(`.font-btn[data-size="${savedFontSize}"]`).click();
+    </script>
+</body>
+</html>

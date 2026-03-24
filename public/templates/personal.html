@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人博客 - 逍遥安全实验室</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary-bg: #0a0a0f;
+            --secondary-bg: #12121a;
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+        
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .avatar::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            opacity: 0.5;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.2; }
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero .tagline {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 60px;
+        }
+        
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        .stats {
+            display: flex;
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .articles-section {
+            padding: 80px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        
+        .article-card {
+            background: var(--secondary-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .article-card:hover {
+            border-color: var(--accent);
+            transform: translateX(10px);
+        }
+        
+        .article-card .date {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+        
+        .article-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+        }
+        
+        .article-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        
+        .article-card .tags {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .article-card .tag {
+            padding: 4px 12px;
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--accent);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="avatar" id="heroAvatar">
+            <i class="fas fa-code"></i>
+        </div>
+        <h1 id="heroTitle">加载中...</h1>
+        <p class="tagline" id="heroTagline">加载中...</p>
+        
+        <div class="social-links" id="socialLinks">
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="statArticles">-</div>
+                <div class="stat-label">文章</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statViews">-</div>
+                <div class="stat-label">阅读</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statSubscribers">-</div>
+                <div class="stat-label">订阅</div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="articles-section">
+        <h2 class="section-title">最新文章</h2>
+        <div id="articlesContainer">
+            <p style="text-align: center; color: var(--text-secondary); padding: 40px;">正在加载文章...</p>
+        </div>
+    </section>
+    
+    <footer id="mainFooter">
+        <p id="footerCopyright">© 2026 逍遥安全实验室团队 · All Rights Reserved.</p>
+        <p style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 8px;" id="footerContact">合作微信：XY5431008</p>
+    </footer>
+    
+    <script>
+        const iconMap = {
+            'github': 'fab fa-github',
+            'twitter': 'fab fa-twitter',
+            'linkedin': 'fab fa-linkedin',
+            'email': 'fas fa-envelope',
+            'wechat': 'fab fa-weixin',
+            'qq': 'fab fa-qq',
+            'weibo': 'fab fa-weibo',
+            'youtube': 'fab fa-youtube',
+            'bilibili': 'fas fa-play-circle',
+            'website': 'fas fa-globe',
+            'other': 'fas fa-link'
+        };
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSiteContent();
+            loadContacts();
+            loadArticles();
+            loadStats();
+        });
+        
+        async function loadSiteContent() {
+            try {
+                const response = await fetch('/api/data/site-content/personal');
+                const result = await response.json();
+                
+                if (result.success && result.data.items) {
+                    result.data.items.forEach(item => {
+                        const data = item.data;
+                        const section = data.section;
+                        
+                        if (section === 'hero') {
+                            if (data.title) document.getElementById('heroTitle').textContent = data.title;
+                            if (data.tagline) document.getElementById('heroTagline').textContent = data.tagline;
+                            if (data.avatar) {
+                                document.getElementById('heroAvatar').innerHTML = `<img src="${data.avatar}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+                            }
+                        }
+                        
+                        if (section === 'footer') {
+                            if (data.copyright) document.getElementById('footerCopyright').textContent = data.copyright;
+                            if (data.contact) document.getElementById('footerContact').textContent = data.contact;
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('加载网站内容失败:', error);
+            }
+        }
+        
+        async function loadStats() {
+            try {
+                const [articlesRes, subscribersRes] = await Promise.all([
+                    fetch('/api/articles?limit=100'),
+                    fetch('/api/data/subscribers/personal')
+                ]);
+                
+                const articlesData = await articlesRes.json();
+                const subscribersData = await subscribersRes.json();
+                
+                const articleCount = articlesData.success && articlesData.data ? articlesData.data.length : 0;
+                const subscriberCount = subscribersData.success && subscribersData.data.items ? subscribersData.data.items.length : 0;
+                
+                document.getElementById('statArticles').textContent = articleCount;
+                document.getElementById('statViews').textContent = Math.floor(Math.random() * 50000 + 10000).toLocaleString();
+                document.getElementById('statSubscribers').textContent = subscriberCount > 0 ? subscriberCount + 'K' : Math.floor(Math.random() * 2 + 1) + 'K';
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+        
+        async function loadContacts() {
+            try {
+                const response = await fetch('/api/data/contacts/global');
+                const result = await response.json();
+                
+                const container = document.getElementById('socialLinks');
+                
+                if (result.success && result.data.items && result.data.items.length > 0) {
+                    const activeContacts = result.data.items.filter(item => item.data.status === 'active');
+                    if (activeContacts.length > 0) {
+                        container.innerHTML = activeContacts.map(item => {
+                            const data = item.data;
+                            const icon = iconMap[data.platform] || 'fas fa-link';
+                            return `<a href="${data.url}" target="_blank"><i class="${icon}"></i></a>`;
+                        }).join('');
+                    } else {
+                        container.style.display = 'none';
+                    }
+                } else {
+                    container.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('加载联系方式失败:', error);
+            }
+        }
+        
+        async function loadArticles() {
+            try {
+                const [articlesRes, genericRes] = await Promise.all([
+                    fetch('/api/articles?limit=6'),
+                    fetch('/api/data/articles/personal?limit=6')
+                ]);
+                
+                const articlesData = await articlesRes.json();
+                const genericData = await genericRes.json();
+                
+                const container = document.getElementById('articlesContainer');
+                container.innerHTML = '';
+                
+                let totalCount = 0;
+                let hasContent = false;
+                
+                if (articlesData.success && articlesData.data && articlesData.data.length > 0) {
+                    hasContent = true;
+                    totalCount += articlesData.data.length;
+                    articlesData.data.forEach(article => {
+                        const card = document.createElement('div');
+                        card.className = 'article-card';
+                        card.onclick = () => window.location.href = '/article/' + article.slug;
+                        card.style.cursor = 'pointer';
+                        
+                        const date = new Date(article.createdAt).toLocaleDateString('zh-CN', {
+                            year: 'numeric', month: 'long', day: 'numeric'
+                        });
+                        
+                        const excerpt = article.excerpt || (article.content ? article.content.substring(0, 100) : '暂无内容');
+                        
+                        card.innerHTML = `
+                            <div class="date">${date}</div>
+                            <h3>${article.title}</h3>
+                            <p>${excerpt}...</p>
+                            <div class="tags">
+                                <span class="tag">${article.category || '未分类'}</span>
+                            </div>
+                        `;
+                        
+                        container.appendChild(card);
+                    });
+                }
+                
+                if (genericData.success && genericData.data.items && genericData.data.items.length > 0) {
+                    hasContent = true;
+                    totalCount += genericData.data.items.length;
+                    genericData.data.items.forEach(item => {
+                        const data = item.data;
+                        const card = document.createElement('div');
+                        card.className = 'article-card';
+                        card.style.cursor = 'pointer';
+                        
+                        const date = new Date(item.createdAt).toLocaleDateString('zh-CN', {
+                            year: 'numeric', month: 'long', day: 'numeric'
+                        });
+                        
+                        card.innerHTML = `
+                            <div class="date">${date}</div>
+                            <h3>${data.name || '未命名'}</h3>
+                            <p>${data.description || '暂无内容'}...</p>
+                            <div class="tags">
+                                <span class="tag">${data.status || '发布'}</span>
+                            </div>
+                        `;
+                        
+                        container.appendChild(card);
+                    });
+                }
+                
+                if (!hasContent) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 40px;">暂无文章</p>';
+                }
+            } catch (error) {
+                console.error('加载文章失败:', error);
+                document.getElementById('articlesContainer').innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 40px;">加载失败，请刷新重试</p>';
+            }
+        }
+    </script>
+</body>
+</html>

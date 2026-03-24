@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Environment files (IMPORTANT: Do not commit!)
+.env
+.env.local
+.env.production
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+
+# Build outputs
+dist/
+build/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Backup files
+*.bak
+*.backup
+backups/
+
+# Test coverage
+coverage/
+
+# Docker volumes (local)
+mongo-data/
+
+# Security sensitive
+*.pem
+*.key
+*.crt

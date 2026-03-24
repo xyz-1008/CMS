@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>启明学院 - 在线学习平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --secondary: #1e40af;
+            --accent: #f59e0b;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .navbar-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text-dark);
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 80px 40px;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 20px 25px;
+            border: none;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .search-box button {
+            padding: 20px 30px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .stats-bar {
+            background: var(--bg-white);
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .stats-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+        
+        .stat-item .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-item .label {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+        
+        .courses-section {
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .course-card {
+            background: var(--bg-white);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .course-thumb {
+            height: 160px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+        
+        .course-content {
+            padding: 20px;
+        }
+        
+        .course-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .course-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+        }
+        
+        .course-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-top: 1px solid var(--border);
+        }
+        
+        .instructor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .instructor-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+        }
+        
+        .price {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .price.free {
+            color: var(--success);
+        }
+        
+        .features-section {
+            background: var(--bg-white);
+            padding: 80px 40px;
+        }
+        
+        .features-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .feature-item {
+            padding: 30px;
+        }
+        
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .feature-desc {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            background: var(--text-dark);
+            color: white;
+            padding: 60px 40px;
+        }
+        
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+        }
+        
+        .footer-col h4 {
+            margin-bottom: 20px;
+        }
+        
+        .footer-col ul {
+            list-style: none;
+        }
+        
+        .footer-col li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-col a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+        }
+        
+        .footer-col a:hover {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon"><i class="fas fa-graduation-cap"></i></div>
+                <span class="logo-text" id="logoText">启明学院</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#">全部课程</a></li>
+                <li><a href="#">学习路径</a></li>
+                <li><a href="#">直播课堂</a></li>
+                <li><a href="#">认证考试</a></li>
+                <li><a href="#">企业培训</a></li>
+            </ul>
+            <div class="nav-actions">
+                <a href="/login" class="btn btn-outline">登录</a>
+                <a href="/login" class="btn btn-primary">免费注册</a>
+            </div>
+        </div>
+    </nav>
+    
+    <section class="hero">
+        <h1 id="heroTitle">开启你的学习之旅</h1>
+        <p id="heroSubtitle">汇聚顶尖讲师，提供专业的在线课程，助你掌握前沿技术</p>
+        <div class="search-box">
+            <input type="text" placeholder="搜索你想学习的课程...">
+            <button>搜索课程</button>
+        </div>
+    </section>
+    
+    <div class="stats-bar">
+        <div class="stats-inner">
+            <div class="stat-item">
+                <div class="value" id="statCourses">-</div>
+                <div class="label">精品课程</div>
+            </div>
+            <div class="stat-item">
+                <div class="value" id="statTeachers">-</div>
+                <div class="label">专业讲师</div>
+            </div>
+            <div class="stat-item">
+                <div class="value" id="statStudents">-</div>
+                <div class="label">学员数量</div>
+            </div>
+            <div class="stat-item">
+                <div class="value" id="statRating">-</div>
+                <div class="label">好评率</div>
+            </div>
+        </div>
+    </div>
+    
+    <section class="courses-section">
+        <div class="section-header">
+            <h2 class="section-title" id="coursesTitle">热门课程</h2>
+            <a href="#" class="btn btn-outline">查看全部</a>
+        </div>
+        <div class="courses-grid" id="coursesGrid">
+            <p style="text-align: center; color: var(--text-gray); padding: 40px; grid-column: 1/-1;">正在加载课程...</p>
+        </div>
+    </section>
+    
+    <section class="features-section">
+        <div class="features-inner">
+            <h2 class="section-title" id="featuresTitle">为什么选择启明学院</h2>
+            <div class="features-grid" id="featuresGrid">
+                <p style="text-align: center; color: var(--text-gray); padding: 40px; grid-column: 1/-1;">正在加载...</p>
+            </div>
+        </div>
+    </section>
+    
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-col">
+                <h4>关于我们</h4>
+                <ul>
+                    <li><a href="#">学院简介</a></li>
+                    <li><a href="#">讲师入驻</a></li>
+                    <li><a href="#">联系我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>学习资源</h4>
+                <ul>
+                    <li><a href="#">全部课程</a></li>
+                    <li><a href="#">学习路径</a></li>
+                    <li><a href="#">技术文章</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>帮助中心</h4>
+                <ul>
+                    <li><a href="#">常见问题</a></li>
+                    <li><a href="#">学习指南</a></li>
+                    <li><a href="#">退款政策</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>关注我们</h4>
+                <ul>
+                    <li><a href="#">微信公众号</a></li>
+                    <li><a href="#">微博</a></li>
+                    <li><a href="#">B站</a></li>
+                </ul>
+            </div>
+        </div>
+        <div style="text-align: center; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); margin-top: 20px;">
+            <p style="color: rgba(255,255,255,0.6); font-size: 0.85rem;" id="footerCopyright">Copyright © 逍遥安全实验室团队. All Rights Reserved.</p>
+            <p style="color: rgba(255,255,255,0.4); font-size: 0.75rem; margin-top: 8px;" id="footerContact">合作微信：XY5431008</p>
+        </div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSiteContent();
+            loadCourses();
+            loadStats();
+        });
+        
+        async function loadSiteContent() {
+            try {
+                const response = await fetch('/api/data/site-content/school');
+                const result = await response.json();
+                
+                if (result.success && result.data.items) {
+                    result.data.items.forEach(item => {
+                        const data = item.data;
+                        const section = data.section;
+                        
+                        if (section === 'hero') {
+                            if (data.title) document.getElementById('heroTitle').textContent = data.title;
+                            if (data.subtitle) document.getElementById('heroSubtitle').textContent = data.subtitle;
+                        }
+                        
+                        if (section === 'features' && data.items) {
+                            if (data.title) document.getElementById('featuresTitle').textContent = data.title;
+                            const grid = document.getElementById('featuresGrid');
+                            if (grid && data.items.length > 0) {
+                                grid.innerHTML = data.items.map(f => `
+                                    <div class="feature-item">
+                                        <div class="feature-icon"><i class="fas ${f.icon || 'fa-star'}"></i></div>
+                                        <h4 class="feature-title">${f.title || ''}</h4>
+                                        <p class="feature-desc">${f.desc || ''}</p>
+                                    </div>
+                                `).join('');
+                            }
+                        }
+                        
+                        if (section === 'courses' && data.items) {
+                            if (data.title) document.getElementById('coursesTitle').textContent = data.title;
+                        }
+                        
+                        if (section === 'footer') {
+                            if (data.copyright) document.getElementById('footerCopyright').textContent = data.copyright;
+                            if (data.contact) document.getElementById('footerContact').textContent = data.contact;
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('加载网站内容失败:', error);
+            }
+        }
+        
+        async function loadStats() {
+            try {
+                const [coursesRes, teachersRes, studentsRes] = await Promise.all([
+                    fetch('/api/courses?limit=100'),
+                    fetch('/api/data/teachers/school'),
+                    fetch('/api/data/students/school')
+                ]);
+                
+                const coursesData = await coursesRes.json();
+                const teachersData = await teachersRes.json();
+                const studentsData = await studentsRes.json();
+                
+                const courseCount = coursesData.success && coursesData.data ? coursesData.data.length : 0;
+                const teacherCount = teachersData.success && teachersData.data.items ? teachersData.data.items.length : 0;
+                const studentCount = studentsData.success && studentsData.data.items ? studentsData.data.items.length : 0;
+                
+                document.getElementById('statCourses').textContent = courseCount > 0 ? courseCount + '+' : '500+';
+                document.getElementById('statTeachers').textContent = teacherCount > 0 ? teacherCount + '+' : '100+';
+                document.getElementById('statStudents').textContent = studentCount > 0 ? studentCount + '+' : '50万+';
+                document.getElementById('statRating').textContent = '98%';
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+                document.getElementById('statCourses').textContent = '500+';
+                document.getElementById('statTeachers').textContent = '100+';
+                document.getElementById('statStudents').textContent = '50万+';
+                document.getElementById('statRating').textContent = '98%';
+            }
+        }
+        
+        async function loadCourses() {
+            try {
+                const res = await fetch('/api/courses');
+                const data = await res.json();
+                
+                const container = document.getElementById('coursesGrid');
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    const gradients = [
+                        'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                        'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                        'linear-gradient(135deg, #fa709a 0%, #fee140 100%)'
+                    ];
+                    
+                    container.innerHTML = data.data.slice(0, 6).map((course, i) => `
+                        <div class="course-card">
+                            <div class="course-thumb" style="background: ${gradients[i % gradients.length]};">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="course-content">
+                                <span class="course-category">${course.category || '课程'}</span>
+                                <h3 class="course-title">${course.title}</h3>
+                                <div class="course-meta">
+                                    <span><i class="fas fa-clock"></i> ${course.lessons || 0}课时</span>
+                                    <span><i class="fas fa-user"></i> ${course.students || 0}学员</span>
+                                </div>
+                            </div>
+                            <div class="course-footer">
+                                <div class="instructor">
+                                    <div class="instructor-avatar">${(course.instructor || '师').charAt(0)}</div>
+                                    <span>${course.instructor || '讲师'}</span>
+                                </div>
+                                <span class="price ${course.price === 0 ? 'free' : ''}">${course.price === 0 ? '免费' : '¥' + (course.price || 99)}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-gray); padding: 40px; grid-column: 1/-1;">暂无课程</p>';
+                }
+            } catch (error) {
+                console.error('加载课程失败:', error);
+                document.getElementById('coursesGrid').innerHTML = '<p style="text-align: center; color: var(--text-gray); padding: 40px; grid-column: 1/-1;">加载失败，请刷新重试</p>';
+            }
+        }
+    </script>
+</body>
+</html>

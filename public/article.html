@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>321312 - 智云科技</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #0f172a;
+            --secondary-color: #1e293b;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-color: rgba(148, 163, 184, 0.2);
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --header-bg: rgba(15, 23, 42, 0.95);
+            --glow-effect: 0 0 20px rgba(59, 130, 246, 0.3);
+            --gradient-primary: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            --gradient-accent: linear-gradient(135deg, var(--accent-color), #6366f1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--gradient-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            background-attachment: fixed;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(99, 102, 241, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(59, 130, 246, 0.03) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-accent);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            font-weight: 700;
+        }
+
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* 导航加载和错误状态 */
+        .nav-loading,
+        .nav-error {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: var(--text-secondary);
+        }
+
+        .nav-loading .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .nav-error {
+            color: #ef4444;
+        }
+
+        /* 下拉菜单样式 */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dropdown-toggle::after {
+            content: '▼';
+            font-size: 0.7rem;
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown:hover .dropdown-toggle::after {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 180px;
+            padding: 8px 0;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+
+        .dropdown:hover .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-menu li {
+            list-style: none;
+        }
+
+        .dropdown-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .dropdown-menu a:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-icon {
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .search-icon:hover {
+            color: var(--accent-color);
+        }
+
+        .theme-toggle {
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .theme-toggle:hover {
+            color: var(--accent-color);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        main {
+            padding-top: 100px;
+            padding-bottom: 80px;
+        }
+
+        .article-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .article-header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .article-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--accent-color);
+            border-radius: 2px;
+        }
+
+        .article-category {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-color);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .article-header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 25px;
+            color: var(--text-primary);
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .article-meta span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .article-content {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 50px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 60px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .article-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+        }
+
+        .article-content h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 40px 0 20px;
+            color: var(--text-primary);
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .article-content h2::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 70%;
+            background: var(--accent-color);
+            border-radius: 2px;
+        }
+
+        .article-content h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 30px 0 15px;
+            color: var(--text-primary);
+        }
+
+        .article-content p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+
+        .article-content pre {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 10px;
+            padding: 25px;
+            margin: 25px 0;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .article-content code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .article-content ul, .article-content ol {
+            margin: 20px 0;
+            padding-left: 30px;
+            color: var(--text-secondary);
+        }
+
+        .article-content li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .article-content blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding: 20px 25px;
+            margin: 25px 0;
+            background: rgba(59, 130, 246, 0.05);
+            color: var(--text-secondary);
+            font-style: italic;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .article-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .tag {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-color);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .tag:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .article-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin: 60px 0;
+        }
+
+        .nav-card {
+            flex: 1;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-color);
+        }
+
+        .nav-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.15);
+        }
+
+        .nav-card .label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .nav-card .title {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .nav-card:hover .title {
+            color: var(--accent-color);
+        }
+
+        .nav-card.next {
+            text-align: right;
+        }
+
+        .nav-card.next::before {
+            left: auto;
+            right: 0;
+        }
+
+        .related-articles {
+            margin-top: 80px;
+        }
+
+        .related-articles h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .related-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .related-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-color);
+        }
+
+        .related-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(59, 130, 246, 0.15);
+        }
+
+        .related-card h4 {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .related-card:hover h4 {
+            color: var(--accent-color);
+        }
+
+        .related-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+
+        .comments-section {
+            margin-top: 80px;
+        }
+
+        .comments-section h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .giscus {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        footer {
+            background: var(--header-bg);
+            padding: 60px 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 100px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .footer-info {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            text-decoration: none;
+        }
+
+        .footer-logo .logo-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 1rem;
+        }
+
+        .footer-logo .logo-text {
+            font-size: 1.1rem;
+        }
+
+        .footer-description {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .footer-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            flex: 2;
+        }
+
+        .footer-links h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-color);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .copyright {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .footer-legal {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-legal a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-legal a:hover {
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--header-bg);
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+                text-align: center;
+                border-bottom: 1px solid var(--border-color);
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .article-header h1 {
+                font-size: 2rem;
+            }
+
+            .article-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .article-content {
+                padding: 30px 20px;
+            }
+
+            .article-nav {
+                flex-direction: column;
+            }
+
+            .nav-card.next {
+                text-align: left;
+            }
+
+            .related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                width: 100%;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-legal {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        /* 评论区样式 */
+        .comments-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .comments-section h3 {
+            margin-bottom: 20px;
+            color: var(--text);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .comment-form-container {
+            margin-bottom: 30px;
+        }
+
+        .comment-form {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .comment-form h4 {
+            margin-bottom: 15px;
+            color: var(--text);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .login-prompt {
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .login-prompt a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+
+        .comments-list {
+            margin-top: 20px;
+        }
+
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .comment-item {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .comment-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .comment-meta {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .comment-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .comment-content {
+            color: var(--text);
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .comment-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: color 0.3s ease;
+        }
+
+        .comment-action:hover {
+            color: var(--accent);
+        }
+
+        .comment-action.liked {
+            color: var(--accent);
+        }
+
+        .replies {
+            margin-top: 15px;
+            margin-left: 52px;
+        }
+
+        .reply-form {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--bg);
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .reply-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 80px;
+            margin-bottom: 10px;
+        }
+
+        .reply-form textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .reply-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .no-comments {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="/" class="logo">
+                <div class="logo-icon">智</div>
+                <span class="logo-text">智云科技</span>
+            </a>
+            <ul class="nav-links" id="mainNavigation">
+                <!-- 导航将通过JavaScript动态加载 -->
+                <li><a href="/">首页</a></li>
+                <li><a href="/about">关于我们</a></li>
+                <li><a href="/blog-index">技术博客</a></li>
+                <li><a href="/templates/company.html">企业知识库</a></li>
+            </ul>
+            <div class="user-menu">
+                <i class="fas fa-search search-icon"></i>
+                <i class="fas fa-moon theme-toggle" id="themeToggle" title="切换主题"></i>
+                <i class="fas fa-bars menu-toggle"></i>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="article-container">
+            <header class="article-header">
+                <span class="article-category">技术</span>
+                <h1>321312</h1>
+                <div class="article-meta">
+                    <span class="article-date"><i class="far fa-calendar-alt"></i> 2026/3/20</span>
+                    <span><i class="far fa-clock"></i> 阅读时长 1 分钟</span>
+                    <span><i class="far fa-eye"></i> 9 次阅读</span>
+                </div>
+            </header>
+
+            <div class="article-content" id="articleContent">
+                321321321
+            </div>
+
+            <div class="article-tags" id="articleTags">
+            </div>
+
+            <nav class="article-nav" id="articleNav">
+                <a href="/article/21321312" class="nav-card prev" id="prevArticle">
+                    <div class="label"><i class="fas fa-arrow-left"></i> 上一篇</div>
+                    <div class="title">21321312</div>
+                </a>
+                <a href="/article/777" class="nav-card next" id="nextArticle">
+                    <div class="label">下一篇 <i class="fas fa-arrow-right"></i></div>
+                    <div class="title">777</div>
+                </a>
+            </nav>
+
+            <section class="related-articles" id="relatedSection">
+                <h3>相关文章</h3>
+                <div class="related-grid" id="relatedGrid">
+                    <a href="/article/321312" class="related-card">
+                        <h4>321312</h4>
+                        <p>2026/3/20</p>
+                    </a>
+                    <a href="/article/21321312" class="related-card">
+                        <h4>21321312</h4>
+                        <p>2026/3/20</p>
+                    </a>
+                    <a href="/article/777" class="related-card">
+                        <h4>777</h4>
+                        <p>2026/3/20</p>
+                    </a>
+                </div>
+            </section>
+
+            <section class="comments-section">
+                <h3>评论区</h3>
+                <div class="comment-form-container">
+                    <div id="comment-form" class="comment-form">
+                        <h4>发表评论</h4>
+                        <div class="form-group">
+                            <textarea id="comment-content" placeholder="写下你的评论..." rows="4"></textarea>
+                        </div>
+                        <button id="submit-comment" class="btn btn-primary">发表评论</button>
+                        <div id="comment-error" class="error-message"></div>
+                    </div>
+                    <div id="login-prompt" class="login-prompt">
+                        <p>请 <a href="/login">登录</a> 后发表评论</p>
+                    </div>
+                </div>
+                <div id="comments-list" class="comments-list">
+                    <!-- 评论将通过JavaScript动态加载 -->
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>加载评论中...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <a href="/" class="footer-logo">
+                        <div class="logo-icon">逍</div>
+                        <span class="logo-text">逍遥安全实验室</span>
+                    </a>
+                    <p class="footer-description">
+                        逍遥安全实验室是一家专注于网络安全、渗透测试和安全研究的实验室，致力于为企业提供专业的安全评估、漏洞挖掘和安全培训服务。
+                    </p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-github"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-weixin"></i></a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <div>
+                        <h4>产品服务</h4>
+                        <ul>
+                            <li><a href="#">云计算服务</a></li>
+                            <li><a href="#">人工智能</a></li>
+                            <li><a href="#">企业数字化</a></li>
+                            <li><a href="#">安全解决方案</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>关于我们</h4>
+                        <ul>
+                            <li><a href="#">公司简介</a></li>
+                            <li><a href="#">团队介绍</a></li>
+                            <li><a href="#">新闻动态</a></li>
+                            <li><a href="#">加入我们</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4>资源中心</h4>
+                        <ul>
+                            <li><a href="#">技术博客</a></li>
+                            <li><a href="#">白皮书</a></li>
+                            <li><a href="#">案例研究</a></li>
+                            <li><a href="#">帮助文档</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="copyright">&copy; 2026 逍遥安全实验室. All Rights Reserved.</p>
+                <div class="footer-legal">
+                    <a href="#">隐私政策</a>
+                    <a href="#">服务条款</a>
+                    <a href="#">法律声明</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelector('.menu-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+
+        async function loadArticle() {
+            const slug = window.location.pathname.split('/').pop();
+            
+            try {
+                const res = await fetch(`/api/articles/${slug}`);
+                const data = await res.json();
+
+                if (data.success) {
+                    const article = data.data;
+                    
+                    document.title = `${article.title} - 智云科技`;
+                    document.querySelector('.article-header h1').textContent = article.title;
+                    document.querySelector('.article-category').textContent = article.category || '未分类';
+                    
+                    const metaSpans = document.querySelectorAll('.article-meta span');
+                    if (metaSpans[0]) metaSpans[0].innerHTML = `<i class="far fa-calendar-alt"></i> ${new Date(article.createdAt).toLocaleDateString('zh-CN')}`;
+                    if (metaSpans[1]) metaSpans[1].innerHTML = `<i class="far fa-clock"></i> 阅读时长 ${Math.ceil((article.content || '').length / 500) || 5} 分钟`;
+                    if (metaSpans[2]) metaSpans[2].innerHTML = `<i class="far fa-eye"></i> ${article.views || 0} 次阅读`;
+                    
+                    const contentDiv = document.getElementById('articleContent');
+                    if (article.content) {
+                        contentDiv.innerHTML = article.content;
+                    } else {
+                        contentDiv.innerHTML = '<p>暂无内容</p>';
+                    }
+                    
+                    const tagsDiv = document.querySelector('.article-tags');
+                    if (tagsDiv && article.tags && article.tags.length > 0) {
+                        tagsDiv.innerHTML = article.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+                    }
+                    
+                    const prevArticle = document.getElementById('prevArticle');
+                    const nextArticle = document.getElementById('nextArticle');
+                    
+                    if (data.prev) {
+                        prevArticle.style.display = 'block';
+                        prevArticle.href = `/article/${data.prev.slug}`;
+                        prevArticle.querySelector('.title').textContent = data.prev.title;
+                    } else {
+                        prevArticle.style.display = 'none';
+                    }
+                    
+                    if (data.next) {
+                        nextArticle.style.display = 'block';
+                        nextArticle.href = `/article/${data.next.slug}`;
+                        nextArticle.querySelector('.title').textContent = data.next.title;
+                    } else {
+                        nextArticle.style.display = 'none';
+                    }
+                    
+                    const relatedSection = document.getElementById('relatedSection');
+                    const relatedGrid = document.getElementById('relatedGrid');
+                    
+                    if (data.related && data.related.length > 0) {
+                        relatedSection.style.display = 'block';
+                        relatedGrid.innerHTML = data.related.map(r => `
+                            <a href="/article/${r.slug}" class="related-card">
+                                <h4>${r.title}</h4>
+                                <p>${new Date(r.createdAt).toLocaleDateString('zh-CN')}</p>
+                            </a>
+                        `).join('');
+                    } else {
+                        relatedSection.style.display = 'none';
+                    }
+                    
+                    if (typeof Prism !== 'undefined') {
+                        Prism.highlightAll();
+                    }
+                    
+                    // 加载评论
+                    loadComments(slug, article._id);
+                    
+                    // 检查用户登录状态
+                    checkLoginStatus();
+                } else {
+                    document.querySelector('.article-header h1').textContent = '文章不存在';
+                    document.getElementById('articleContent').innerHTML = '<p>抱歉，您访问的文章不存在或已被删除。</p>';
+                    document.getElementById('prevArticle').style.display = 'none';
+                    document.getElementById('nextArticle').style.display = 'none';
+                    document.getElementById('relatedSection').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('加载文章失败:', error);
+                document.querySelector('.article-header h1').textContent = '加载失败';
+                document.getElementById('articleContent').innerHTML = '<p>文章加载失败，请稍后重试。</p>';
+                document.getElementById('prevArticle').style.display = 'none';
+                document.getElementById('nextArticle').style.display = 'none';
+                document.getElementById('relatedSection').style.display = 'none';
+            }
+        }
+
+        loadArticle();
+        loadNavigation();
+
+        // 加载导航配置
+        async function loadNavigation() {
+            const navContainer = document.getElementById('mainNavigation');
+            if (!navContainer) return;
+            
+            // 显示加载状态
+            navContainer.innerHTML = `
+                <li class="nav-loading">
+                    <div class="spinner"></div>
+                    <span>加载导航中...</span>
+                </li>
+            `;
+            
+            try {
+                const response = await fetch('/api/navigation/main');
+                if (!response.ok) {
+                    throw new Error('加载导航失败');
+                }
+                
+                const result = await response.json();
+                if (result.success) {
+                    const navigation = result.data;
+                    renderNavigation(navigation);
+                } else {
+                    throw new Error(result.message || '加载导航失败');
+                }
+            } catch (error) {
+                console.error('加载导航失败:', error);
+                navContainer.innerHTML = `
+                    <li class="nav-error">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>导航加载失败</span>
+                    </li>
+                `;
+            }
+        }
+
+        function renderNavigation(navigation) {
+            const navContainer = document.getElementById('mainNavigation');
+            if (!navContainer) return;
+            
+            // 清空现有导航
+            navContainer.innerHTML = '';
+            
+            // 渲染导航项
+            navigation.items.forEach(item => {
+                // 跳过禁用的导航项
+                if (item.status === 'disabled') return;
+                
+                const li = document.createElement('li');
+                
+                // 检查是否有子导航
+                if (item.children && item.children.length > 0) {
+                    // 有子导航的情况
+                    li.className = 'dropdown';
+                    
+                    // 主导航项
+                    const a = document.createElement('a');
+                    a.href = item.url;
+                    a.textContent = item.label;
+                    a.target = item.target || '_self';
+                    a.className = 'dropdown-toggle';
+                    a.setAttribute('data-toggle', 'dropdown');
+                    
+                    // 子导航容器
+                    const dropdownMenu = document.createElement('ul');
+                    dropdownMenu.className = 'dropdown-menu';
+                    
+                    // 渲染子导航项
+                    item.children.forEach(child => {
+                        if (child.status !== 'disabled') {
+                            const childLi = document.createElement('li');
+                            const childA = document.createElement('a');
+                            childA.href = child.url;
+                            childA.textContent = child.label;
+                            childA.target = child.target || '_self';
+                            childLi.appendChild(childA);
+                            dropdownMenu.appendChild(childLi);
+                        }
+                    });
+                    
+                    li.appendChild(a);
+                    li.appendChild(dropdownMenu);
+                } else {
+                    // 无子导航的情况
+                    const a = document.createElement('a');
+                    a.href = item.url;
+                    a.textContent = item.label;
+                    a.target = item.target || '_self';
+                    li.appendChild(a);
+                }
+                
+                navContainer.appendChild(li);
+            });
+        }
+
+        // 评论系统功能
+        let currentArticleId = null;
+        let currentArticleSlug = null;
+
+        async function loadComments(slug, articleId) {
+            currentArticleSlug = slug;
+            currentArticleId = articleId;
+            
+            const commentsList = document.getElementById('comments-list');
+            
+            try {
+                const response = await fetch(`/api/comments/${slug}`);
+                if (!response.ok) {
+                    throw new Error('加载评论失败');
+                }
+
+                const comments = await response.json();
+                if (comments.success) {
+                    if (comments.data.length > 0) {
+                        commentsList.innerHTML = '';
+                        comments.data.forEach(comment => {
+                            renderComment(comment, commentsList);
+                        });
+                    } else {
+                        commentsList.innerHTML = '<div class="no-comments">暂无评论，快来发表第一条评论吧！</div>';
+                    }
+                } else {
+                    commentsList.innerHTML = '<div class="error-message">加载评论失败</div>';
+                }
+            } catch (error) {
+                console.error('加载评论失败:', error);
+                commentsList.innerHTML = '<div class="error-message">加载评论失败</div>';
+            }
+        }
+
+        function renderComment(comment, container) {
+            const commentElement = document.createElement('div');
+            commentElement.className = 'comment-item';
+            commentElement.dataset.commentId = comment._id;
+            
+            const avatarText = comment.authorName.charAt(0).toUpperCase();
+            
+            commentElement.innerHTML = `
+                <div class="comment-header">
+                    <div class="comment-avatar">${avatarText}</div>
+                    <div class="comment-meta">
+                        <div class="comment-author">${comment.authorName}</div>
+                        <div class="comment-time">${new Date(comment.createdAt).toLocaleString('zh-CN')}</div>
+                    </div>
+                </div>
+                <div class="comment-content">${comment.content}</div>
+                <div class="comment-actions">
+                    <div class="comment-action reply-btn" onclick="toggleReplyForm('${comment._id}')">
+                        <i class="fas fa-reply"></i>
+                        <span>回复</span>
+                    </div>
+                    <div class="comment-action like-btn" onclick="toggleLike('${comment._id}')">
+                        <i class="fas fa-heart"></i>
+                        <span>${comment.likes || 0}</span>
+                    </div>
+                </div>
+                <div id="reply-form-${comment._id}" class="reply-form" style="display: none;">
+                    <textarea placeholder="写下你的回复..." rows="3"></textarea>
+                    <div class="reply-form-actions">
+                        <button class="btn btn-secondary" onclick="toggleReplyForm('${comment._id}')">取消</button>
+                        <button class="btn btn-primary" onclick="submitReply('${comment._id}')">回复</button>
+                    </div>
+                </div>
+                <div class="replies" id="replies-${comment._id}"></div>
+            `;
+            
+            container.appendChild(commentElement);
+            
+            // 加载回复
+            if (comment.replies && comment.replies.length > 0) {
+                loadReplies(comment._id);
+            }
+        }
+
+        async function loadReplies(commentId) {
+            const repliesContainer = document.getElementById(`replies-${commentId}`);
+            if (!repliesContainer) return;
+            
+            try {
+                const response = await fetch(`/api/comments/replies/${commentId}`);
+                if (!response.ok) {
+                    throw new Error('加载回复失败');
+                }
+
+                const replies = await response.json();
+                if (replies.success && replies.data.length > 0) {
+                    replies.data.forEach(reply => {
+                        renderComment(reply, repliesContainer);
+                    });
+                }
+            } catch (error) {
+                console.error('加载回复失败:', error);
+            }
+        }
+
+        function toggleReplyForm(commentId) {
+            const replyForm = document.getElementById(`reply-form-${commentId}`);
+            if (replyForm) {
+                replyForm.style.display = replyForm.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        async function submitReply(parentId) {
+            const replyForm = document.getElementById(`reply-form-${parentId}`);
+            const textarea = replyForm.querySelector('textarea');
+            const content = textarea.value.trim();
+            
+            if (!content) {
+                alert('请输入回复内容');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                const response = await fetch('/api/comments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        articleId: currentArticleId,
+                        articleSlug: currentArticleSlug,
+                        content,
+                        parentId
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('发表回复失败');
+                }
+                
+                const result = await response.json();
+                if (result.success) {
+                    const repliesContainer = document.getElementById(`replies-${parentId}`);
+                    renderComment(result.data, repliesContainer);
+                    textarea.value = '';
+                    toggleReplyForm(parentId);
+                } else {
+                    throw new Error(result.message || '发表回复失败');
+                }
+            } catch (error) {
+                console.error('发表回复失败:', error);
+                alert('发表回复失败，请重试');
+            }
+        }
+
+        async function toggleLike(commentId) {
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                const response = await fetch(`/api/comments/${commentId}/like`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('操作失败');
+                }
+                
+                const result = await response.json();
+                if (result.success) {
+                    const likeBtn = document.querySelector(`.comment-item[data-comment-id="${commentId}"] .like-btn`);
+                    const likeCount = likeBtn.querySelector('span');
+                    likeCount.textContent = result.data.likes;
+                    
+                    if (result.data.liked) {
+                        likeBtn.classList.add('liked');
+                    } else {
+                        likeBtn.classList.remove('liked');
+                    }
+                }
+            } catch (error) {
+                console.error('点赞操作失败:', error);
+                alert('操作失败，请重试');
+            }
+        }
+
+        async function checkLoginStatus() {
+            const commentForm = document.getElementById('comment-form');
+            const loginPrompt = document.getElementById('login-prompt');
+            
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    commentForm.style.display = 'none';
+                    loginPrompt.style.display = 'block';
+                    return;
+                }
+                
+                const response = await fetch('/api/auth/me', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                if (response.ok) {
+                    commentForm.style.display = 'block';
+                    loginPrompt.style.display = 'none';
+                } else {
+                    localStorage.removeItem('token');
+                    commentForm.style.display = 'none';
+                    loginPrompt.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+                localStorage.removeItem('token');
+                commentForm.style.display = 'none';
+                loginPrompt.style.display = 'block';
+            }
+        }
+
+        // 发表评论
+        document.getElementById('submit-comment').addEventListener('click', async function() {
+            const content = document.getElementById('comment-content').value.trim();
+            const errorElement = document.getElementById('comment-error');
+            
+            if (!content) {
+                errorElement.textContent = '请输入评论内容';
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('token');
+                if (!token) {
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                const response = await fetch('/api/comments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        articleId: currentArticleId,
+                        articleSlug: currentArticleSlug,
+                        content
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('发表评论失败');
+                }
+                
+                const result = await response.json();
+                if (result.success) {
+                    const commentsList = document.getElementById('comments-list');
+                    if (commentsList.querySelector('.no-comments')) {
+                        commentsList.innerHTML = '';
+                    }
+                    renderComment(result.data, commentsList);
+                    document.getElementById('comment-content').value = '';
+                    errorElement.textContent = '';
+                } else {
+                    throw new Error(result.message || '发表评论失败');
+                }
+            } catch (error) {
+                console.error('发表评论失败:', error);
+                errorElement.textContent = '发表评论失败，请重试';
+            }
+        });
+
+        const themeToggle = document.getElementById('themeToggle');
+        
+        function setTheme(theme) {
+            const root = document.documentElement;
+            if (theme === 'light') {
+                root.style.setProperty('--primary-color', '#f8fafc');
+                root.style.setProperty('--secondary-color', '#ffffff');
+                root.style.setProperty('--accent-color', '#3b82f6');
+                root.style.setProperty('--text-primary', '#0f172a');
+                root.style.setProperty('--text-secondary', '#475569');
+                root.style.setProperty('--text-muted', '#94a3b8');
+                root.style.setProperty('--border-color', 'rgba(148, 163, 184, 0.2)');
+                root.style.setProperty('--card-bg', 'rgba(255, 255, 255, 0.95)');
+                root.style.setProperty('--header-bg', 'rgba(248, 250, 252, 0.95)');
+                themeToggle.classList.remove('fa-moon');
+                themeToggle.classList.add('fa-sun');
+            } else {
+                root.style.setProperty('--primary-color', '#0f172a');
+                root.style.setProperty('--secondary-color', '#1e293b');
+                root.style.setProperty('--accent-color', '#3b82f6');
+                root.style.setProperty('--text-primary', '#f8fafc');
+                root.style.setProperty('--text-secondary', '#94a3b8');
+                root.style.setProperty('--text-muted', '#64748b');
+                root.style.setProperty('--border-color', 'rgba(148, 163, 184, 0.2)');
+                root.style.setProperty('--card-bg', 'rgba(30, 41, 59, 0.8)');
+                root.style.setProperty('--header-bg', 'rgba(15, 23, 42, 0.95)');
+                themeToggle.classList.remove('fa-sun');
+                themeToggle.classList.add('fa-moon');
+            }
+            localStorage.setItem('theme', theme);
+        }
+
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = localStorage.getItem('theme') || 'dark';
+            setTheme(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        setTheme(savedTheme);
+    </script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    
+
+</body>
+</html>
